@@ -15,6 +15,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.ExposicionService;
+import com.museo.smithsonian.dto.ExposicionDTO;
+import com.museo.smithsonian.entity.Exposicion;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import jakarta.validation.Valid;
 
 @Controller
 public class ExposicionController {
@@ -38,8 +43,65 @@ public class ExposicionController {
                 "exposiciones",
                 exposicionService.listarExposicionesActivas()
         );
+        model.addAttribute("exposicionDTO", new ExposicionDTO());
 
         return "empleado/exposiciones";
+    }
+
+    @PostMapping("/empleado/exposiciones")
+    public String registrarExposicion(
+            @Valid @ModelAttribute("exposicionDTO") ExposicionDTO dto,
+            BindingResult result,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+
+        if (result.hasErrors()) {
+            redirectAttributes.addFlashAttribute("error", "Revise los datos de la exposición.");
+            return "redirect:/empleado/exposiciones";
+        }
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Usuario usuario = usuarioRepository.findByCorreo(auth.getName())
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado."));
+
+        Exposicion exposicion = mapearExposicion(dto);
+        exposicionService.registrarExposicion(exposicion, usuario, request.getRemoteAddr());
+        redirectAttributes.addFlashAttribute("mensaje", "Exposición registrada correctamente.");
+        return "redirect:/empleado/exposiciones";
+    }
+
+    @PostMapping("/empleado/exposiciones/{id}/editar")
+    public String actualizarExposicion(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("exposicionDTO") ExposicionDTO dto,
+            BindingResult result,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+
+        if (result.hasErrors()) {
+            redirectAttributes.addFlashAttribute("error", "Revise los datos de la exposición.");
+            return "redirect:/empleado/exposiciones";
+        }
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Usuario usuario = usuarioRepository.findByCorreo(auth.getName())
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado."));
+
+        Exposicion exposicion = mapearExposicion(dto);
+        exposicionService.actualizarExposicion(id, exposicion, usuario, request.getRemoteAddr());
+        redirectAttributes.addFlashAttribute("mensaje", "Exposición actualizada correctamente.");
+        return "redirect:/empleado/exposiciones";
+    }
+
+    private Exposicion mapearExposicion(ExposicionDTO dto) {
+        Exposicion exposicion = new Exposicion();
+        exposicion.setTitulo(dto.getTitulo());
+        exposicion.setDescripcion(dto.getDescripcion());
+        exposicion.setUbicacion(dto.getUbicacion());
+        exposicion.setFechaInicio(dto.getFechaInicio());
+        exposicion.setFechaFin(dto.getFechaFin());
+        exposicion.setImagenUrl(dto.getImagenUrl());
+        return exposicion;
     }
 
     // Desactivar una exposición

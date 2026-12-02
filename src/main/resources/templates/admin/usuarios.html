@@ -56,6 +56,40 @@
 		            aria-label="Cerrar">
 		    </button>
 		</div>
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="h5">Crear usuario</h3>
+                <form th:action="@{/admin/usuarios}" method="post" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="crear-nombres" class="form-label">Nombres</label>
+                        <input id="crear-nombres" name="nombres" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="crear-apellidos" class="form-label">Apellidos</label>
+                        <input id="crear-apellidos" name="apellidos" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="crear-correo" class="form-label">Correo</label>
+                        <input id="crear-correo" name="correo" type="email" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="crear-password" class="form-label">Contraseña</label>
+                        <input id="crear-password" name="password" type="password" minlength="8" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="crear-rol" class="form-label">Rol</label>
+                        <select id="crear-rol" name="rol" class="form-select">
+                            <option value="ADMINISTRADOR">Administrador</option>
+                            <option value="EMPLEADO">Empleado</option>
+                            <option value="CLIENTE">Cliente</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Crear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
         <div class="card shadow-sm">
             <div class="card-body">
 
