@@ -88,3 +88,19 @@ INSERT INTO roles(nombre) VALUES ('EMPLEADO')
 ON CONFLICT (nombre) DO NOTHING;
 INSERT INTO roles(nombre) VALUES ('CLIENTE')
 ON CONFLICT (nombre) DO NOTHING;
+
+-- Cuenta temporal para pruebas; cambia su contraseña después del primer acceso.
+INSERT INTO usuarios (
+    nombres, apellidos, correo, password, bloqueado, activo, rol_id
+)
+SELECT
+    'Administrador',
+    'Museo',
+    'admin@museo.local',
+    '$2a$10$FnVI3gAhUTbhCj8977rYZOQioALrf4ZrIGqOgFQAvh9tWhjHPvpLe',
+    FALSE,
+    TRUE,
+    id
+FROM roles
+WHERE nombre = 'ADMINISTRADOR'
+ON CONFLICT (correo) DO NOTHING;

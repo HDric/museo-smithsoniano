@@ -3,6 +3,7 @@ package com.museo.smithsonian.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 
 import com.museo.smithsonian.entity.Rol;
 import com.museo.smithsonian.entity.Usuario;
@@ -18,7 +19,8 @@ public class DataInitializer {
     public CommandLineRunner inicializarRoles(
             RolRepository rolRepository,
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            Environment environment) {
 
         return args -> {
 
@@ -46,9 +48,10 @@ public class DataInitializer {
                         new Rol(RolNombre.CLIENTE));
             }
 
-            String administradorCorreo = System.getenv()
-                    .getOrDefault("MUSEO_ADMIN_EMAIL", "admin@museo.local");
-            String administradorPassword = System.getenv("MUSEO_ADMIN_PASSWORD");
+            String administradorCorreo = environment.getProperty(
+                    "MUSEO_ADMIN_EMAIL", "admin@museo.local");
+            String administradorPassword = environment.getProperty(
+                    "MUSEO_ADMIN_PASSWORD");
 
             if (!usuarioRepository.existsByCorreo(administradorCorreo)) {
                 if (administradorPassword == null || administradorPassword.isBlank()) {
