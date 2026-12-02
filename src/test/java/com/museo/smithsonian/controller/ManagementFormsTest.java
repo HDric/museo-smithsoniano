@@ -1,6 +1,7 @@
 package com.museo.smithsonian.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -112,6 +113,62 @@ class ManagementFormsTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(
                         "/admin/usuarios/" + ids.usuarioId() + "/editar")));
+    }
+
+    @Test
+    void publicCatalogPagesShowActiveItemsAndHideInactiveOnes() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+        Coleccion coleccion = coleccionRepository.findById(ids.coleccionId()).orElseThrow();
+        coleccion.setActiva(true);
+        coleccionRepository.saveAndFlush(coleccion);
+        Exposicion exposicion = exposicionRepository.findById(ids.exposicionId()).orElseThrow();
+        exposicion.setActiva(true);
+        exposicionRepository.saveAndFlush(exposicion);
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/exposiciones\"")))
+                .andExpect(content().string(containsString("href=\"/colecciones\"")));
+
+        mockMvc.perform(get("/exposiciones"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("catalogo/exposiciones"))
+                .andExpect(content().string(containsString("Exposición de prueba")))
+                .andExpect(content().string(containsString(
+                        "/exposiciones/" + ids.exposicionId())));
+
+        mockMvc.perform(get("/colecciones"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("catalogo/colecciones"))
+                .andExpect(content().string(containsString("Colección de prueba")))
+                .andExpect(content().string(containsString(
+                        "/colecciones/" + ids.coleccionId())));
+
+        mockMvc.perform(get("/exposiciones/{id}", ids.exposicionId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("01/01/2026")));
+
+        mockMvc.perform(get("/colecciones/{id}", ids.coleccionId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "class=\"catalog-eyebrow\">Prueba</p>")));
+
+        exposicion.setActiva(false);
+        exposicionRepository.saveAndFlush(exposicion);
+        coleccion.setActiva(false);
+        coleccionRepository.saveAndFlush(coleccion);
+
+        mockMvc.perform(get("/exposiciones"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Exposición de prueba"))));
+        mockMvc.perform(get("/colecciones"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Colección de prueba"))));
+
+        mockMvc.perform(get("/exposiciones/{id}", ids.exposicionId()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/colecciones/{id}", ids.coleccionId()))
+                .andExpect(status().isNotFound());
     }
 
     @Test

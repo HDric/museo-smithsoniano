@@ -84,26 +84,30 @@
 
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <article class="discovery-card">
-                            <span class="card-number">01</span>
-                            <div class="card-symbol symbol-exhibitions" aria-hidden="true">
-                                <span></span><span></span><span></span>
-                            </div>
-                            <h3>Exposiciones</h3>
-                            <p>Recorre relatos y acontecimientos que dan forma a nuestra historia.</p>
-                            <span class="card-arrow" aria-hidden="true">↗</span>
-                        </article>
+                        <a class="discovery-link" th:href="@{/exposiciones}">
+                            <article class="discovery-card">
+                                <span class="card-number">01</span>
+                                <div class="card-symbol symbol-exhibitions" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <h3>Exposiciones</h3>
+                                <p>Recorre relatos y acontecimientos que dan forma a nuestra historia.</p>
+                                <span class="card-arrow" aria-hidden="true">↗</span>
+                            </article>
+                        </a>
                     </div>
                     <div class="col-md-4">
-                        <article class="discovery-card">
-                            <span class="card-number">02</span>
-                            <div class="card-symbol symbol-collections" aria-hidden="true">
-                                <span></span><span></span><span></span>
-                            </div>
-                            <h3>Colecciones</h3>
-                            <p>Acércate a objetos que guardan memoria, creatividad y conocimiento.</p>
-                            <span class="card-arrow" aria-hidden="true">↗</span>
-                        </article>
+                        <a class="discovery-link" th:href="@{/colecciones}">
+                            <article class="discovery-card">
+                                <span class="card-number">02</span>
+                                <div class="card-symbol symbol-collections" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <h3>Colecciones</h3>
+                                <p>Acércate a objetos que guardan memoria, creatividad y conocimiento.</p>
+                                <span class="card-arrow" aria-hidden="true">↗</span>
+                            </article>
+                        </a>
                     </div>
                     <div class="col-md-4">
                         <article class="discovery-card">

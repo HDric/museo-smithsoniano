@@ -48,6 +48,10 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/",
                     "/index",
+                    "/exposiciones",
+                    "/exposiciones/**",
+                    "/colecciones",
+                    "/colecciones/**",
                     "/login",
                     "/registro",
                     "/registro/**",
