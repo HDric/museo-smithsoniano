@@ -39,10 +39,7 @@ public class ExposicionController {
     @GetMapping("/empleado/exposiciones")
     public String listarExposiciones(Model model) {
 
-        model.addAttribute(
-                "exposiciones",
-                exposicionService.listarExposicionesActivas()
-        );
+        model.addAttribute("exposiciones", exposicionService.listarTodas());
         model.addAttribute("exposicionDTO", new ExposicionDTO());
 
         return "empleado/exposiciones";

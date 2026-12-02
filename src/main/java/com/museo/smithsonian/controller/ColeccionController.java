@@ -39,10 +39,7 @@ public class ColeccionController {
     @GetMapping("/empleado/colecciones")
     public String listarColecciones(Model model) {
 
-        model.addAttribute(
-                "colecciones",
-                coleccionService.listarColeccionesActivas()
-        );
+        model.addAttribute("colecciones", coleccionService.listarTodas());
         model.addAttribute("coleccionDTO", new ColeccionDTO());
 
         return "empleado/colecciones";

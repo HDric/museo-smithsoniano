@@ -47,7 +47,7 @@
 
                 <div th:if="${#lists.isEmpty(exposiciones)}"
                      class="alert alert-info text-center mb-0">
-                    No existen exposiciones activas registradas.
+                    No existen exposiciones registradas.
                 </div>
 
                 <div th:unless="${#lists.isEmpty(exposiciones)}"
@@ -97,6 +97,37 @@
                                 </td>
 
                                 <td>
+                                    <details class="mb-2">
+                                        <summary class="btn btn-sm btn-outline-primary">Editar</summary>
+                                        <form th:action="@{/empleado/exposiciones/{id}/editar(id=${exposicion.id})}"
+                                              method="post" class="mt-2">
+                                            <label th:for="|exposicion-titulo-${exposicion.id}|" class="form-label">Título</label>
+                                            <input th:id="|exposicion-titulo-${exposicion.id}|"
+                                                   name="titulo" class="form-control mb-2"
+                                                   th:value="${exposicion.titulo}" maxlength="150" required>
+                                            <label th:for="|exposicion-descripcion-${exposicion.id}|" class="form-label">Descripción</label>
+                                            <textarea th:id="|exposicion-descripcion-${exposicion.id}|"
+                                                      name="descripcion" class="form-control mb-2"
+                                                      maxlength="1000" required th:text="${exposicion.descripcion}"></textarea>
+                                            <label th:for="|exposicion-ubicacion-${exposicion.id}|" class="form-label">Ubicación</label>
+                                            <input th:id="|exposicion-ubicacion-${exposicion.id}|"
+                                                   name="ubicacion" class="form-control mb-2"
+                                                   th:value="${exposicion.ubicacion}" maxlength="150" required>
+                                            <label th:for="|exposicion-inicio-${exposicion.id}|" class="form-label">Fecha de inicio</label>
+                                            <input th:id="|exposicion-inicio-${exposicion.id}|"
+                                                   name="fechaInicio" type="date" class="form-control mb-2"
+                                                   th:value="${exposicion.fechaInicio}">
+                                            <label th:for="|exposicion-fin-${exposicion.id}|" class="form-label">Fecha de finalización</label>
+                                            <input th:id="|exposicion-fin-${exposicion.id}|"
+                                                   name="fechaFin" type="date" class="form-control mb-2"
+                                                   th:value="${exposicion.fechaFin}">
+                                            <label th:for="|exposicion-imagen-${exposicion.id}|" class="form-label">URL de imagen</label>
+                                            <input th:id="|exposicion-imagen-${exposicion.id}|"
+                                                   name="imagenUrl" type="url" class="form-control mb-2"
+                                                   th:value="${exposicion.imagenUrl}" maxlength="500">
+                                            <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
+                                        </form>
+                                    </details>
 
                                     <form th:if="${exposicion.activa}"
                                           th:action="@{/empleado/exposiciones/{id}/desactivar(id=${exposicion.id})}"

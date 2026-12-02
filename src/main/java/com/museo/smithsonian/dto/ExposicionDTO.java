@@ -12,11 +12,11 @@ public class ExposicionDTO {
     private String titulo;
 
     @NotBlank(message = "La descripción es obligatoria.")
-    @Size(max = 2000, message = "La descripción no puede superar los 2000 caracteres.")
+    @Size(max = 1000, message = "La descripción no puede superar los 1000 caracteres.")
     private String descripcion;
 
     @NotBlank(message = "La ubicación es obligatoria.")
-    @Size(max = 200, message = "La ubicación no puede superar los 200 caracteres.")
+    @Size(max = 150, message = "La ubicación no puede superar los 150 caracteres.")
     private String ubicacion;
 
     private LocalDate fechaInicio;

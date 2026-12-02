@@ -1,7 +1,9 @@
 package com.museo.smithsonian.service;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,28 +52,44 @@ public class CompraService {
             throw new IllegalArgumentException("La compra debe contener productos.");
         }
 
-        Compra compra = new Compra();
-        compra.setUsuario(usuario);
-        compra.setEstado(EstadoCompra.PENDIENTE);
-        compra.setTotal(BigDecimal.ZERO);
-
-        compra = compraRepository.save(compra);
-
+        Map<Long, Integer> cantidadesPorProducto = new LinkedHashMap<>();
         BigDecimal total = BigDecimal.ZERO;
 
         for (DetalleCompra detalle : detalles) {
 
-            if (detalle.getProducto() == null ||
+            if (detalle == null || detalle.getProducto() == null ||
                     detalle.getProducto().getId() == null) {
                 throw new IllegalArgumentException("Producto no válido.");
             }
 
-            if (detalle.getCantidad() <= 0) {
-                throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
+            if (detalle.getCantidad() == null || detalle.getCantidad() < 0) {
+                throw new IllegalArgumentException("La cantidad no puede ser negativa.");
             }
 
-            Producto producto = productoRepository.findById(
-                    detalle.getProducto().getId())
+            if (detalle.getCantidad() == 0) {
+                continue;
+            }
+
+            Long productoId = detalle.getProducto().getId();
+            int cantidad;
+            try {
+                cantidad = Math.addExact(
+                        cantidadesPorProducto.getOrDefault(productoId, 0),
+                        detalle.getCantidad());
+            } catch (ArithmeticException e) {
+                throw new IllegalArgumentException("La cantidad solicitada es demasiado grande.", e);
+            }
+
+            cantidadesPorProducto.put(productoId, cantidad);
+        }
+
+        if (cantidadesPorProducto.isEmpty()) {
+            throw new IllegalArgumentException("Selecciona al menos un producto.");
+        }
+
+        Map<Long, Producto> productos = new LinkedHashMap<>();
+        for (Map.Entry<Long, Integer> linea : cantidadesPorProducto.entrySet()) {
+            Producto producto = productoRepository.findByIdForUpdate(linea.getKey())
                     .orElseThrow(() ->
                             new IllegalArgumentException("Producto no encontrado."));
 
@@ -79,30 +97,40 @@ public class CompraService {
                 throw new IllegalArgumentException("El producto no está disponible.");
             }
 
-            if (producto.getStock() < detalle.getCantidad()) {
+            if (producto.getStock() < linea.getValue()) {
                 throw new IllegalArgumentException(
                         "Stock insuficiente para: " + producto.getNombre());
             }
 
-            BigDecimal precio = producto.getPrecio();
-
-            BigDecimal subtotal = precio.multiply(
-                    BigDecimal.valueOf(detalle.getCantidad()));
-
-            detalle.setCompra(compra);
-            detalle.setProducto(producto);
-            detalle.setPrecioUnitario(precio);
-            detalle.setSubtotal(subtotal);
-
-            detalleCompraRepository.save(detalle);
-
-            producto.setStock(producto.getStock() - detalle.getCantidad());
-            productoRepository.save(producto);
-
-            total = total.add(subtotal);
+            productos.put(linea.getKey(), producto);
+            total = total.add(producto.getPrecio()
+                    .multiply(BigDecimal.valueOf(linea.getValue())));
         }
 
+        Compra compra = new Compra();
+        compra.setUsuario(usuario);
+        compra.setEstado(EstadoCompra.PENDIENTE);
         compra.setTotal(total);
+        compra = compraRepository.save(compra);
+
+        for (Map.Entry<Long, Integer> linea : cantidadesPorProducto.entrySet()) {
+            Producto producto = productos.get(linea.getKey());
+            Integer cantidad = linea.getValue();
+            BigDecimal precio = producto.getPrecio();
+            BigDecimal subtotal = precio.multiply(BigDecimal.valueOf(cantidad));
+
+            DetalleCompra detalle = new DetalleCompra();
+            detalle.setCompra(compra);
+            detalle.setProducto(producto);
+            detalle.setCantidad(cantidad);
+            detalle.setPrecioUnitario(precio);
+            detalle.setSubtotal(subtotal);
+            detalleCompraRepository.save(detalle);
+
+            producto.setStock(producto.getStock() - cantidad);
+            productoRepository.save(producto);
+        }
+
         compra = compraRepository.save(compra);
 
         bitacoraService.registrarAccion(

@@ -121,6 +121,19 @@ public class UsuarioService {
             String ipCliente) {
 
         Usuario usuario = buscarPorId(id);
+        if (nombres == null || nombres.isBlank() || nombres.length() > 100) {
+            throw new IllegalArgumentException("Los nombres son obligatorios y no pueden superar 100 caracteres.");
+        }
+        if (apellidos == null || apellidos.isBlank() || apellidos.length() > 100) {
+            throw new IllegalArgumentException("Los apellidos son obligatorios y no pueden superar 100 caracteres.");
+        }
+        if (correo == null || correo.isBlank() || correo.length() > 150) {
+            throw new IllegalArgumentException("El correo es obligatorio y no puede superar 150 caracteres.");
+        }
+        if (!correo.equals(usuario.getCorreo()) && usuarioRepository.existsByCorreo(correo)) {
+            throw new IllegalArgumentException("El correo electrónico ya se encuentra registrado.");
+        }
+
         usuario.setNombres(nombres);
         usuario.setApellidos(apellidos);
         usuario.setCorreo(correo);

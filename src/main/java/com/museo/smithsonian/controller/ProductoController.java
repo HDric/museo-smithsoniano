@@ -39,10 +39,7 @@ public class ProductoController {
     @GetMapping("/empleado/productos")
     public String listarProductos(Model model) {
 
-        model.addAttribute(
-                "productos",
-                productoService.listarProductosActivos()
-        );
+        model.addAttribute("productos", productoService.listarTodos());
         model.addAttribute("productoDTO", new ProductoDTO());
 
         return "empleado/productos";

@@ -140,6 +140,25 @@
                                 </td>
 
                                 <td>
+                                    <details class="mb-2">
+                                        <summary class="btn btn-outline-primary btn-sm">Editar datos</summary>
+                                        <form th:action="@{/admin/usuarios/{id}/editar(id=${usuario.id})}"
+                                              method="post" class="mt-2">
+                                            <label th:for="|usuario-nombres-${usuario.id}|" class="form-label">Nombres</label>
+                                            <input th:id="|usuario-nombres-${usuario.id}|"
+                                                   name="nombres" class="form-control mb-2"
+                                                   th:value="${usuario.nombres}" maxlength="100" required>
+                                            <label th:for="|usuario-apellidos-${usuario.id}|" class="form-label">Apellidos</label>
+                                            <input th:id="|usuario-apellidos-${usuario.id}|"
+                                                   name="apellidos" class="form-control mb-2"
+                                                   th:value="${usuario.apellidos}" maxlength="100" required>
+                                            <label th:for="|usuario-correo-${usuario.id}|" class="form-label">Correo</label>
+                                            <input th:id="|usuario-correo-${usuario.id}|"
+                                                   name="correo" type="email" class="form-control mb-2"
+                                                   th:value="${usuario.correo}" maxlength="150" required>
+                                            <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
+                                        </form>
+                                    </details>
 
                                     <form th:if="${!usuario.bloqueado}"
                                           th:action="@{/admin/usuarios/{id}/bloquear(id=${usuario.id})}"

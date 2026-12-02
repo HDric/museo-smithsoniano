@@ -47,7 +47,7 @@
 
                 <div th:if="${#lists.isEmpty(colecciones)}"
                      class="alert alert-info text-center mb-0">
-                    No existen colecciones activas registradas.
+                    No existen colecciones registradas.
                 </div>
 
                 <div th:unless="${#lists.isEmpty(colecciones)}"
@@ -91,6 +91,29 @@
                                 </td>
 
                                 <td>
+                                    <details class="mb-2">
+                                        <summary class="btn btn-sm btn-outline-primary">Editar</summary>
+                                        <form th:action="@{/empleado/colecciones/{id}/editar(id=${coleccion.id})}"
+                                              method="post" class="mt-2">
+                                            <label th:for="|coleccion-nombre-${coleccion.id}|" class="form-label">Nombre</label>
+                                            <input th:id="|coleccion-nombre-${coleccion.id}|"
+                                                   name="nombre" class="form-control mb-2"
+                                                   th:value="${coleccion.nombre}" maxlength="150" required>
+                                            <label th:for="|coleccion-descripcion-${coleccion.id}|" class="form-label">Descripción</label>
+                                            <textarea th:id="|coleccion-descripcion-${coleccion.id}|"
+                                                      name="descripcion" class="form-control mb-2"
+                                                      maxlength="1000" required th:text="${coleccion.descripcion}"></textarea>
+                                            <label th:for="|coleccion-categoria-${coleccion.id}|" class="form-label">Categoría</label>
+                                            <input th:id="|coleccion-categoria-${coleccion.id}|"
+                                                   name="categoria" class="form-control mb-2"
+                                                   th:value="${coleccion.categoria}" maxlength="100" required>
+                                            <label th:for="|coleccion-imagen-${coleccion.id}|" class="form-label">URL de imagen</label>
+                                            <input th:id="|coleccion-imagen-${coleccion.id}|"
+                                                   name="imagenUrl" type="url" class="form-control mb-2"
+                                                   th:value="${coleccion.imagenUrl}" maxlength="500">
+                                            <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
+                                        </form>
+                                    </details>
 
                                     <form th:if="${coleccion.activa}"
                                           th:action="@{/empleado/colecciones/{id}/desactivar(id=${coleccion.id})}"

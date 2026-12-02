@@ -1,3 +1,5 @@
+SET client_encoding TO 'UTF8';
+
 CREATE TABLE IF NOT EXISTS roles (
     id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(30) NOT NULL UNIQUE
@@ -104,3 +106,31 @@ SELECT
 FROM roles
 WHERE nombre = 'ADMINISTRADOR'
 ON CONFLICT (correo) DO NOTHING;
+
+INSERT INTO productos (nombre, descripcion, precio, stock, activo)
+SELECT datos.nombre, datos.descripcion, datos.precio, datos.stock, TRUE
+FROM (VALUES
+    (U&'Gu\00EDa ilustrada del museo', 'Recorrido ilustrado por las colecciones del museo.', 12.50, 25),
+    ('Taza conmemorativa', U&'Taza con dise\00F1o inspirado en el museo.', 9.99, 30),
+    (U&'L\00E1mina de colecci\00F3n', U&'L\00E1mina impresa de una pieza destacada de la colecci\00F3n.', 7.50, 20)
+) AS datos(nombre, descripcion, precio, stock)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM productos existente
+    WHERE existente.nombre = datos.nombre
+);
+
+INSERT INTO productos (nombre, descripcion, precio, stock, activo)
+SELECT datos.nombre, datos.descripcion, datos.precio, datos.stock, TRUE
+FROM (VALUES
+    ('Postal del museo', 'Postal ilustrada para llevar un recuerdo del museo.', 2.50, 50),
+    ('Llavero conmemorativo', U&'Llavero con dise\00F1o inspirado en las colecciones.', 4.75, 40),
+    ('Cuaderno de explorador', 'Cuaderno para notas y dibujos durante la visita.', 6.25, 35),
+    (U&'R\00E9plica de f\00F3sil', U&'R\00E9plica decorativa de un f\00F3sil de la colecci\00F3n.', 18.00, 10),
+    ('Kit de actividades infantiles', 'Kit educativo de actividades para visitar el museo.', 8.50, 15)
+) AS datos(nombre, descripcion, precio, stock)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM productos existente
+    WHERE existente.nombre = datos.nombre
+);
