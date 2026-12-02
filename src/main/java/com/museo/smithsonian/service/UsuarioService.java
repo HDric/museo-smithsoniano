@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
+import com.museo.smithsonian.entity.Rol;
+
 
 @Service
 @Transactional
@@ -77,6 +79,74 @@ public class UsuarioService {
             .orElseThrow(() -> new IllegalArgumentException(
                 "No existe un usuario con ese correo."
             ));
+    }
+
+    public Usuario crearUsuario(
+            String nombres,
+            String apellidos,
+            String correo,
+            String password,
+            Rol rol,
+            Usuario administrador,
+            String ipCliente) {
+
+        if (usuarioRepository.existsByCorreo(correo)) {
+            throw new IllegalArgumentException("El correo electrónico ya se encuentra registrado.");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombres(nombres);
+        usuario.setApellidos(apellidos);
+        usuario.setCorreo(correo);
+        usuario.setPassword(passwordEncoder.encode(password));
+        usuario.setRol(rol);
+        usuario.setActivo(true);
+        usuario.setBloqueado(false);
+        Usuario guardado = usuarioRepository.save(usuario);
+
+        bitacoraService.registrarAccion(
+                "CREACION_USUARIO",
+                "El administrador creó la cuenta: " + correo,
+                ipCliente,
+                administrador
+        );
+        return guardado;
+    }
+
+    public Usuario actualizarUsuario(
+            Long id,
+            String nombres,
+            String apellidos,
+            String correo,
+            Usuario administrador,
+            String ipCliente) {
+
+        Usuario usuario = buscarPorId(id);
+        if (nombres == null || nombres.isBlank() || nombres.length() > 100) {
+            throw new IllegalArgumentException("Los nombres son obligatorios y no pueden superar 100 caracteres.");
+        }
+        if (apellidos == null || apellidos.isBlank() || apellidos.length() > 100) {
+            throw new IllegalArgumentException("Los apellidos son obligatorios y no pueden superar 100 caracteres.");
+        }
+        if (correo == null || correo.isBlank() || correo.length() > 150) {
+            throw new IllegalArgumentException("El correo es obligatorio y no puede superar 150 caracteres.");
+        }
+        if (!correo.equals(usuario.getCorreo()) && usuarioRepository.existsByCorreo(correo)) {
+            throw new IllegalArgumentException("El correo electrónico ya se encuentra registrado.");
+        }
+
+        usuario.setNombres(nombres);
+        usuario.setApellidos(apellidos);
+        usuario.setCorreo(correo);
+        Usuario actualizado = usuarioRepository.save(usuario);
+
+        bitacoraService.registrarAccion(
+                "ACTUALIZACION_USUARIO",
+                "El administrador actualizó la cuenta: " + correo,
+                ipCliente,
+                administrador
+        );
+        return actualizado;
     }
 
     // Bloquear un usuario

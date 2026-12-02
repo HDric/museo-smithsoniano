@@ -1,0 +1,260 @@
+package com.museo.smithsonian.controller;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.museo.smithsonian.entity.Coleccion;
+import com.museo.smithsonian.entity.Compra;
+import com.museo.smithsonian.entity.DetalleCompra;
+import com.museo.smithsonian.entity.Exposicion;
+import com.museo.smithsonian.entity.Producto;
+import com.museo.smithsonian.entity.Rol;
+import com.museo.smithsonian.entity.Usuario;
+import com.museo.smithsonian.enums.RolNombre;
+import com.museo.smithsonian.repository.BitacoraRepository;
+import com.museo.smithsonian.repository.ColeccionRepository;
+import com.museo.smithsonian.repository.CompraRepository;
+import com.museo.smithsonian.repository.DetalleCompraRepository;
+import com.museo.smithsonian.repository.ExposicionRepository;
+import com.museo.smithsonian.repository.ProductoRepository;
+import com.museo.smithsonian.repository.RolRepository;
+import com.museo.smithsonian.repository.UsuarioRepository;
+
+@SpringBootTest
+@AutoConfigureMockMvc(addFilters = false)
+class ManagementFormsTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Autowired
+    private ColeccionRepository coleccionRepository;
+
+    @Autowired
+    private ExposicionRepository exposicionRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private BitacoraRepository bitacoraRepository;
+
+    @Autowired
+    private CompraRepository compraRepository;
+
+    @Autowired
+    private DetalleCompraRepository detalleCompraRepository;
+
+    @Autowired
+    private RolRepository rolRepository;
+
+    @AfterEach
+    void limpiarDatos() {
+        detalleCompraRepository.deleteAll();
+        compraRepository.deleteAll();
+        bitacoraRepository.deleteAll();
+        usuarioRepository.deleteAll();
+        productoRepository.deleteAll();
+        coleccionRepository.deleteAll();
+        exposicionRepository.deleteAll();
+    }
+
+    @Test
+    void purchaseAndEditFormsRenderTheirExpectedPostRoutes() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+
+        mockMvc.perform(get("/cliente/compras/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cliente/nueva-compra"))
+                .andExpect(content().string(containsString("action=\"/cliente/compras\"")))
+                .andExpect(content().string(containsString("productos[0].productoId")))
+                .andExpect(content().string(containsString("productos[0].cantidad")));
+
+        mockMvc.perform(get("/empleado/productos"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "/empleado/productos/" + ids.productoId() + "/editar")));
+
+        mockMvc.perform(get("/empleado/colecciones"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "/empleado/colecciones/" + ids.coleccionId() + "/editar")));
+
+        mockMvc.perform(get("/empleado/exposiciones"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "/empleado/exposiciones/" + ids.exposicionId() + "/editar")));
+
+        mockMvc.perform(get("/admin/usuarios"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "/admin/usuarios/" + ids.usuarioId() + "/editar")));
+    }
+
+    @Test
+    void customerPurchasePostPersistsTotalsAndDecrementsStock() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "admin-forms@example.test",
+                        "not-used-by-this-test",
+                        List.of(new SimpleGrantedAuthority("ROLE_CLIENTE"))));
+
+        try {
+            mockMvc.perform(post("/cliente/compras")
+                            .param("productos[0].productoId", ids.productoId().toString())
+                            .param("productos[0].cantidad", "2"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/cliente/compras"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        Compra compra = compraRepository.findAll().get(0);
+        assertEquals(new BigDecimal("5.00"), compra.getTotal());
+        assertEquals(3, productoRepository.findById(ids.productoId()).orElseThrow().getStock());
+        assertEquals(1L, detalleCompraRepository.count());
+    }
+
+    @Test
+    void editFormsUpdateProductsCollectionsExpositionsAndUsers() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+
+        try {
+            autenticar("empleado-forms@example.test", "ROLE_EMPLEADO");
+            mockMvc.perform(post("/empleado/productos/{id}/editar", ids.productoId())
+                            .param("nombre", "Producto actualizado")
+                            .param("descripcion", "Nueva descripción")
+                            .param("precio", "4.75")
+                            .param("stock", "9"))
+                    .andExpect(status().is3xxRedirection());
+
+            mockMvc.perform(post("/empleado/colecciones/{id}/editar", ids.coleccionId())
+                            .param("nombre", "Colección actualizada")
+                            .param("descripcion", "Nueva descripción")
+                            .param("categoria", "Historia")
+                            .param("imagenUrl", "https://example.test/coleccion.png"))
+                    .andExpect(status().is3xxRedirection());
+
+            mockMvc.perform(post("/empleado/exposiciones/{id}/editar", ids.exposicionId())
+                            .param("titulo", "Exposición actualizada")
+                            .param("descripcion", "Nueva descripción")
+                            .param("ubicacion", "Sala central")
+                            .param("fechaInicio", "2026-02-01")
+                            .param("fechaFin", "2026-11-30")
+                            .param("imagenUrl", "https://example.test/exposicion.png"))
+                    .andExpect(status().is3xxRedirection());
+
+            autenticar("admin-forms@example.test", "ROLE_ADMINISTRADOR");
+            mockMvc.perform(post("/admin/usuarios/{id}/editar", ids.usuarioId())
+                            .param("nombres", "Admin actualizado")
+                            .param("apellidos", "Prueba")
+                            .param("correo", "admin-actualizado@example.test"))
+                    .andExpect(status().is3xxRedirection());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        assertEquals("Producto actualizado",
+                productoRepository.findById(ids.productoId()).orElseThrow().getNombre());
+        assertEquals("Colección actualizada",
+                coleccionRepository.findById(ids.coleccionId()).orElseThrow().getNombre());
+        assertEquals("Exposición actualizada",
+                exposicionRepository.findById(ids.exposicionId()).orElseThrow().getTitulo());
+        assertEquals("admin-actualizado@example.test",
+                usuarioRepository.findById(ids.usuarioId()).orElseThrow().getCorreo());
+    }
+
+    private void autenticar(String correo, String rol) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        correo, "not-used-by-this-test",
+                        List.of(new SimpleGrantedAuthority(rol))));
+    }
+
+    private TestIds guardarDatosDePrueba() {
+        Producto producto = new Producto();
+        producto.setNombre("Producto de prueba");
+        producto.setDescripcion("Descripción");
+        producto.setPrecio(new BigDecimal("2.50"));
+        producto.setStock(5);
+        producto.setActivo(true);
+        producto = productoRepository.saveAndFlush(producto);
+
+        Coleccion coleccion = new Coleccion();
+        coleccion.setNombre("Colección de prueba");
+        coleccion.setDescripcion("Descripción");
+        coleccion.setCategoria("Prueba");
+        coleccion.setActiva(false);
+        coleccion = coleccionRepository.saveAndFlush(coleccion);
+
+        Exposicion exposicion = new Exposicion();
+        exposicion.setTitulo("Exposición de prueba");
+        exposicion.setDescripcion("Descripción");
+        exposicion.setUbicacion("Museo");
+        exposicion.setFechaInicio(LocalDate.of(2026, 1, 1));
+        exposicion.setFechaFin(LocalDate.of(2026, 12, 31));
+        exposicion.setActiva(false);
+        exposicion = exposicionRepository.saveAndFlush(exposicion);
+
+        Rol rol = rolRepository.findByNombre(RolNombre.ADMINISTRADOR).orElseThrow();
+        Usuario usuario = new Usuario();
+        usuario.setNombres("Admin");
+        usuario.setApellidos("Prueba");
+        usuario.setCorreo("admin-forms@example.test");
+        usuario.setPassword("not-used-by-this-test");
+        usuario.setRol(rol);
+        usuario.setActivo(true);
+        usuario.setBloqueado(false);
+        usuario = usuarioRepository.saveAndFlush(usuario);
+
+        Rol rolEmpleado = rolRepository.findByNombre(RolNombre.EMPLEADO).orElseThrow();
+        Usuario empleado = new Usuario();
+        empleado.setNombres("Empleado");
+        empleado.setApellidos("Prueba");
+        empleado.setCorreo("empleado-forms@example.test");
+        empleado.setPassword("not-used-by-this-test");
+        empleado.setRol(rolEmpleado);
+        empleado.setActivo(true);
+        empleado.setBloqueado(false);
+        empleado = usuarioRepository.saveAndFlush(empleado);
+
+        return new TestIds(
+                producto.getId(),
+                coleccion.getId(),
+                exposicion.getId(),
+                usuario.getId(),
+                empleado.getId());
+    }
+
+    private record TestIds(
+            Long productoId,
+            Long coleccionId,
+            Long exposicionId,
+            Long usuarioId,
+            Long empleadoId) {
+    }
+}

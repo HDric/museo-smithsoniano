@@ -1,3 +1,4 @@
+
 package com.museo.smithsonian.controller;
 
 import org.springframework.stereotype.Controller;
@@ -7,12 +8,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import jakarta.validation.Valid;
 
 import com.museo.smithsonian.dto.CambiarPasswordDTO;
 import com.museo.smithsonian.service.CambiarPasswordService;
@@ -28,53 +29,69 @@ public class CambiarPasswordController {
         this.cambiarPasswordService = cambiarPasswordService;
     }
 
+    // Mostrar formulario para cambiar contraseña
     @GetMapping("/cliente/cambiar-password")
     public String mostrarFormulario(Model model) {
 
-        model.addAttribute("cambiarPassword", new CambiarPasswordDTO());
+        model.addAttribute(
+                "cambiarPassword",
+                new CambiarPasswordDTO()
+        );
 
         return "cliente/cambiar-password";
     }
 
-
+    // Procesar cambio de contraseña
     @PostMapping("/cliente/cambiar-password")
     public String cambiarPassword(
-    		@Valid @ModelAttribute("cambiarPassword") CambiarPasswordDTO dto,
-    		BindingResult resultado,
-    		RedirectAttributes redirectAttributes,
-    		HttpServletRequest request) {
+            @Valid @ModelAttribute("cambiarPassword") CambiarPasswordDTO dto,
+            BindingResult resultado,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request) {
 
-    	if (resultado.hasErrors()) {
-    		return "cliente/cambiar-password";
-    	}
+        if (resultado.hasErrors()) {
+            return "cliente/cambiar-password";
+        }
 
-    	Authentication auth =
-    			SecurityContextHolder.getContext().getAuthentication();
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
 
-    	try {
+        if (auth == null || !auth.isAuthenticated()
+                || "anonymousUser".equals(auth.getPrincipal())) {
 
-    		cambiarPasswordService.cambiarPassword(
-    				auth.getName(),
-    				dto,
-    				request.getRemoteAddr()
-        );
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Debes iniciar sesión para cambiar tu contraseña."
+            );
 
-        redirectAttributes.addFlashAttribute(
-                "mensaje",
-                "Contraseña actualizada correctamente."
-        );
+            return "redirect:/login";
+        }
 
-        return "redirect:/cliente/cambiar-password";
+        try {
 
-    } catch (IllegalArgumentException e) {
+            cambiarPasswordService.cambiarPassword(
+                    auth.getName(),
+                    dto.getPasswordActual(),
+                    dto.getPasswordNueva(),
+                    dto.getConfirmarPassword(),
+                    request.getRemoteAddr()
+            );
 
-        redirectAttributes.addFlashAttribute(
-                "error",
-                e.getMessage()
-        );
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    "Contraseña actualizada correctamente."
+            );
 
-        return "redirect:/cliente/cambiar-password";
+            return "redirect:/cliente/cambiar-password";
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+
+            return "redirect:/cliente/cambiar-password";
+        }
     }
-  }
-
 }
