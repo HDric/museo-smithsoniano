@@ -1,3 +1,4 @@
+
 package com.museo.smithsonian.service;
 
 import java.time.LocalDateTime;
@@ -33,25 +34,34 @@ public class SolicitudClienteService {
             String ipCliente) {
 
         if (usuario == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio.");
+            throw new IllegalArgumentException(
+                    "El usuario es obligatorio.");
         }
 
         if (solicitud == null ||
                 solicitud.getObservaciones() == null ||
                 solicitud.getObservaciones().isBlank()) {
+
             throw new IllegalArgumentException(
                     "La descripción de la solicitud es obligatoria.");
+        }
+
+        if (solicitud.getObservaciones().trim().length() < 10) {
+            throw new IllegalArgumentException(
+                    "La solicitud debe contener al menos 10 caracteres.");
         }
 
         solicitud.setUsuario(usuario);
         solicitud.setEstado(EstadoSolicitud.PENDIENTE);
         solicitud.setFechaSolicitud(LocalDateTime.now());
 
-        SolicitudCliente guardada = solicitudRepository.save(solicitud);
+        SolicitudCliente guardada =
+                solicitudRepository.save(solicitud);
 
         bitacoraService.registrarAccion(
                 "REGISTRO_SOLICITUD",
-                "El cliente registró la solicitud con ID: " + guardada.getId(),
+                "El cliente registró la solicitud con ID: "
+                        + guardada.getId(),
                 ipCliente,
                 usuario
         );
@@ -65,13 +75,19 @@ public class SolicitudClienteService {
             Usuario administrador,
             String ipCliente) {
 
+        if (administrador == null) {
+            throw new IllegalArgumentException(
+                    "El administrador es obligatorio.");
+        }
+
         SolicitudCliente solicitud = obtenerSolicitudPendiente(id);
 
         solicitud.setEstado(EstadoSolicitud.APROBADA);
         solicitud.setFechaRevision(LocalDateTime.now());
         solicitud.setRevisadoPor(administrador);
 
-        SolicitudCliente actualizada = solicitudRepository.save(solicitud);
+        SolicitudCliente actualizada =
+                solicitudRepository.save(solicitud);
 
         bitacoraService.registrarAccion(
                 "APROBACION_SOLICITUD",
@@ -89,13 +105,19 @@ public class SolicitudClienteService {
             Usuario administrador,
             String ipCliente) {
 
+        if (administrador == null) {
+            throw new IllegalArgumentException(
+                    "El administrador es obligatorio.");
+        }
+
         SolicitudCliente solicitud = obtenerSolicitudPendiente(id);
 
         solicitud.setEstado(EstadoSolicitud.RECHAZADA);
         solicitud.setFechaRevision(LocalDateTime.now());
         solicitud.setRevisadoPor(administrador);
 
-        SolicitudCliente actualizada = solicitudRepository.save(solicitud);
+        SolicitudCliente actualizada =
+                solicitudRepository.save(solicitud);
 
         bitacoraService.registrarAccion(
                 "RECHAZO_SOLICITUD",
@@ -112,7 +134,8 @@ public class SolicitudClienteService {
 
         SolicitudCliente solicitud = solicitudRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Solicitud no encontrada."));
+                        new IllegalArgumentException(
+                                "Solicitud no encontrada."));
 
         if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
             throw new IllegalStateException(
@@ -143,7 +166,8 @@ public class SolicitudClienteService {
 
     // Consultar solicitudes por estado
     @Transactional(readOnly = true)
-    public List<SolicitudCliente> listarPorEstado(EstadoSolicitud estado) {
+    public List<SolicitudCliente> listarPorEstado(
+            EstadoSolicitud estado) {
         return solicitudRepository.findByEstado(estado);
     }
 }

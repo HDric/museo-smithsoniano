@@ -125,6 +125,12 @@ public class ProductoService {
     public List<Producto> listarProductosActivos() {
         return productoRepository.findByActivoTrue();
     }
+    
+ // Consultar todos los productos, activos e inactivos
+    @Transactional(readOnly = true)
+    public List<Producto> listarTodosLosProductos() {
+        return productoRepository.findAll();
+    }
 
     // Listar todos los productos
     @Transactional(readOnly = true)
@@ -163,8 +169,8 @@ public class ProductoService {
             throw new IllegalArgumentException("El precio debe ser mayor que cero.");
         }
 
-        if (producto.getStock() < 0) {
-            throw new IllegalArgumentException("El stock no puede ser negativo.");
+        if (producto.getStock() == null || producto.getStock() < 0) {
+            throw new IllegalArgumentException("El stock no puede ser nulo ni negativo.");
         }
     }
 }

@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +13,7 @@
 
 <body class="bg-light">
 
+    <!-- Navegación -->
     <nav class="navbar navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-bold" th:href="@{/empleado/inicio}">
@@ -25,6 +28,7 @@
 
     <main class="container py-5">
 
+        <!-- Encabezado -->
         <div class="mb-4">
             <h2 class="fw-bold">Administración de exposiciones</h2>
             <p class="text-muted">
@@ -32,6 +36,7 @@
             </p>
         </div>
 
+        <!-- Mensajes -->
         <div th:if="${mensaje}"
              class="alert alert-success"
              th:text="${mensaje}">
@@ -42,8 +47,93 @@
              th:text="${error}">
         </div>
 
+        <!-- Registrar exposición -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body p-4">
+
+                <h4 class="mb-3">Registrar nueva exposición</h4>
+
+                <form th:action="@{/empleado/exposiciones}"
+                      th:object="${exposicionDTO}"
+                      method="post">
+
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título</label>
+                        <input type="text"
+                               id="titulo"
+                               th:field="*{titulo}"
+                               class="form-control"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea id="descripcion"
+                                  th:field="*{descripcion}"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="1000"
+                                  required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ubicacion" class="form-label">Ubicación</label>
+                        <input type="text"
+                               id="ubicacion"
+                               th:field="*{ubicacion}"
+                               class="form-control"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="fechaInicio" class="form-label">
+                                Fecha de inicio
+                            </label>
+                            <input type="date"
+                                   id="fechaInicio"
+                                   th:field="*{fechaInicio}"
+                                   class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="fechaFin" class="form-label">
+                                Fecha de finalización
+                            </label>
+                            <input type="date"
+                                   id="fechaFin"
+                                   th:field="*{fechaFin}"
+                                   class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="imagenUrl" class="form-label">
+                            URL de imagen
+                        </label>
+                        <input type="url"
+                               id="imagenUrl"
+                               th:field="*{imagenUrl}"
+                               class="form-control"
+                               maxlength="500">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Registrar exposición
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Listado de exposiciones -->
         <div class="card shadow-sm border-0 rounded-4">
             <div class="card-body p-4">
+
+                <h4 class="mb-3">Exposiciones registradas</h4>
 
                 <div th:if="${#lists.isEmpty(exposiciones)}"
                      class="alert alert-info text-center mb-0">
@@ -97,38 +187,83 @@
                                 </td>
 
                                 <td>
+
+                                    <!-- Editar exposición -->
                                     <details class="mb-2">
-                                        <summary class="btn btn-sm btn-outline-primary">Editar</summary>
+
+                                        <summary class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </summary>
+
                                         <form th:action="@{/empleado/exposiciones/{id}/editar(id=${exposicion.id})}"
-                                              method="post" class="mt-2">
-                                            <label th:for="|exposicion-titulo-${exposicion.id}|" class="form-label">Título</label>
-                                            <input th:id="|exposicion-titulo-${exposicion.id}|"
-                                                   name="titulo" class="form-control mb-2"
-                                                   th:value="${exposicion.titulo}" maxlength="150" required>
-                                            <label th:for="|exposicion-descripcion-${exposicion.id}|" class="form-label">Descripción</label>
-                                            <textarea th:id="|exposicion-descripcion-${exposicion.id}|"
-                                                      name="descripcion" class="form-control mb-2"
-                                                      maxlength="1000" required th:text="${exposicion.descripcion}"></textarea>
-                                            <label th:for="|exposicion-ubicacion-${exposicion.id}|" class="form-label">Ubicación</label>
-                                            <input th:id="|exposicion-ubicacion-${exposicion.id}|"
-                                                   name="ubicacion" class="form-control mb-2"
-                                                   th:value="${exposicion.ubicacion}" maxlength="150" required>
-                                            <label th:for="|exposicion-inicio-${exposicion.id}|" class="form-label">Fecha de inicio</label>
-                                            <input th:id="|exposicion-inicio-${exposicion.id}|"
-                                                   name="fechaInicio" type="date" class="form-control mb-2"
-                                                   th:value="${exposicion.fechaInicio}">
-                                            <label th:for="|exposicion-fin-${exposicion.id}|" class="form-label">Fecha de finalización</label>
-                                            <input th:id="|exposicion-fin-${exposicion.id}|"
-                                                   name="fechaFin" type="date" class="form-control mb-2"
-                                                   th:value="${exposicion.fechaFin}">
-                                            <label th:for="|exposicion-imagen-${exposicion.id}|" class="form-label">URL de imagen</label>
-                                            <input th:id="|exposicion-imagen-${exposicion.id}|"
-                                                   name="imagenUrl" type="url" class="form-control mb-2"
-                                                   th:value="${exposicion.imagenUrl}" maxlength="500">
-                                            <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
+                                              method="post"
+                                              class="mt-3">
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Título</label>
+                                                <input type="text"
+                                                       name="titulo"
+                                                       class="form-control"
+                                                       th:value="${exposicion.titulo}"
+                                                       maxlength="150"
+                                                       required>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Descripción</label>
+                                                <textarea name="descripcion"
+                                                          class="form-control"
+                                                          rows="3"
+                                                          maxlength="1000"
+                                                          required
+                                                          th:text="${exposicion.descripcion}"></textarea>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Ubicación</label>
+                                                <input type="text"
+                                                       name="ubicacion"
+                                                       class="form-control"
+                                                       th:value="${exposicion.ubicacion}"
+                                                       maxlength="150"
+                                                       required>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Fecha de inicio</label>
+                                                <input type="date"
+                                                       name="fechaInicio"
+                                                       class="form-control"
+                                                       th:value="${exposicion.fechaInicio}">
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Fecha de finalización</label>
+                                                <input type="date"
+                                                       name="fechaFin"
+                                                       class="form-control"
+                                                       th:value="${exposicion.fechaFin}">
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">URL de imagen</label>
+                                                <input type="url"
+                                                       name="imagenUrl"
+                                                       class="form-control"
+                                                       th:value="${exposicion.imagenUrl}"
+                                                       maxlength="500">
+                                            </div>
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-primary">
+                                                Guardar cambios
+                                            </button>
+
                                         </form>
+
                                     </details>
 
+                                    <!-- Desactivar exposición -->
                                     <form th:if="${exposicion.activa}"
                                           th:action="@{/empleado/exposiciones/{id}/desactivar(id=${exposicion.id})}"
                                           method="post">
@@ -141,6 +276,7 @@
 
                                     </form>
 
+                                    <!-- Activar exposición -->
                                     <form th:unless="${exposicion.activa}"
                                           th:action="@{/empleado/exposiciones/{id}/activar(id=${exposicion.id})}"
                                           method="post">
@@ -165,6 +301,7 @@
             </div>
         </div>
 
+        <!-- Regresar -->
         <div class="mt-4">
             <a th:href="@{/empleado/inicio}"
                class="btn btn-outline-primary">

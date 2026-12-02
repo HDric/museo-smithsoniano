@@ -96,6 +96,18 @@ public class CompraService {
             if (!Boolean.TRUE.equals(producto.getActivo())) {
                 throw new IllegalArgumentException("El producto no está disponible.");
             }
+            
+            if (producto.getStock() == null || producto.getStock() < 0) {
+                throw new IllegalArgumentException(
+                    "El stock del producto no es válido: " + producto.getNombre()
+                );
+            }
+
+            if (producto.getPrecio() == null || producto.getPrecio().compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException(
+                    "El precio del producto no es válido: " + producto.getNombre()
+                );
+            }
 
             if (producto.getStock() < linea.getValue()) {
                 throw new IllegalArgumentException(

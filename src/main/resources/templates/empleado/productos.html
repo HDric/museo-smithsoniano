@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +13,7 @@
 
 <body class="bg-light">
 
+    <!-- Navegación -->
     <nav class="navbar navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-bold" th:href="@{/empleado/inicio}">
@@ -25,52 +28,101 @@
 
     <main class="container py-5">
 
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-            <div>
-                <h2 class="fw-bold">Administración de productos</h2>
-                <p class="text-muted mb-0">
-                    Consulta y administra los productos del museo.
-                </p>
-            </div>
+        <!-- Encabezado -->
+        <div class="mb-4">
+            <h2 class="fw-bold">Administración de productos</h2>
+            <p class="text-muted">
+                Consulta y administra los productos del museo.
+            </p>
         </div>
 
-        <div th:if="${mensaje}" class="alert alert-success"
+        <!-- Mensajes -->
+        <div th:if="${mensaje}"
+             class="alert alert-success"
              th:text="${mensaje}">
         </div>
 
-        <div th:if="${error}" class="alert alert-danger"
+        <div th:if="${error}"
+             class="alert alert-danger"
              th:text="${error}">
         </div>
 
+        <!-- Registrar producto -->
         <div class="card shadow-sm border-0 rounded-4 mb-4">
             <div class="card-body p-4">
-                <h3 class="h5">Crear producto</h3>
-                <form th:action="@{/empleado/productos}" th:object="${productoDTO}" method="post" class="row g-3">
-                    <div class="col-md-3">
-                        <label for="producto-nombre" class="form-label">Nombre</label>
-                        <input id="producto-nombre" th:field="*{nombre}" class="form-control" required>
+
+                <h4 class="mb-3">Registrar nuevo producto</h4>
+
+                <form th:action="@{/empleado/productos}"
+                      th:object="${productoDTO}"
+                      method="post">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label">Nombre</label>
+
+                            <input type="text"
+                                   id="nombre"
+                                   th:field="*{nombre}"
+                                   class="form-control"
+                                   maxlength="120"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="descripcion" class="form-label">
+                                Descripción
+                            </label>
+
+                            <input type="text"
+                                   id="descripcion"
+                                   th:field="*{descripcion}"
+                                   class="form-control"
+                                   maxlength="500"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="precio" class="form-label">Precio ($)</label>
+
+                            <input type="number"
+                                   id="precio"
+                                   th:field="*{precio}"
+                                   min="0.01"
+                                   step="0.01"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="stock" class="form-label">Stock disponible</label>
+
+                            <input type="number"
+                                   id="stock"
+                                   th:field="*{stock}"
+                                   min="0"
+                                   step="1"
+                                   class="form-control"
+                                   required>
+                        </div>
+
                     </div>
-                    <div class="col-md-4">
-                        <label for="producto-descripcion" class="form-label">Descripción</label>
-                        <input id="producto-descripcion" th:field="*{descripcion}" class="form-control" required>
-                    </div>
-                    <div class="col-md-2">
-                        <label for="producto-precio" class="form-label">Precio</label>
-                        <input id="producto-precio" th:field="*{precio}" type="number" min="0.01" step="0.01" class="form-control" required>
-                    </div>
-                    <div class="col-md-1">
-                        <label for="producto-stock" class="form-label">Stock</label>
-                        <input id="producto-stock" th:field="*{stock}" type="number" min="0" class="form-control" required>
-                    </div>
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Crear</button>
-                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-4">
+                        Registrar producto
+                    </button>
+
                 </form>
+
             </div>
         </div>
 
+        <!-- Listado de productos -->
         <div class="card shadow-sm border-0 rounded-4">
             <div class="card-body p-4">
+
+                <h4 class="mb-3">Productos registrados</h4>
 
                 <div th:if="${#lists.isEmpty(productos)}"
                      class="alert alert-info text-center mb-0">
@@ -123,30 +175,74 @@
                                 </td>
 
                                 <td>
+
+                                    <!-- Editar producto -->
                                     <details class="mb-2">
-                                        <summary class="btn btn-sm btn-outline-primary">Editar</summary>
+
+                                        <summary class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </summary>
+
                                         <form th:action="@{/empleado/productos/{id}/editar(id=${producto.id})}"
-                                              method="post" class="mt-2">
-                                            <label th:for="|producto-nombre-${producto.id}|" class="form-label">Nombre</label>
-                                            <input th:id="|producto-nombre-${producto.id}|"
-                                                   name="nombre" class="form-control mb-2"
-                                                   th:value="${producto.nombre}" maxlength="120" required>
-                                            <label th:for="|producto-descripcion-${producto.id}|" class="form-label">Descripción</label>
-                                            <textarea th:id="|producto-descripcion-${producto.id}|"
-                                                      name="descripcion" class="form-control mb-2"
-                                                      maxlength="500" required th:text="${producto.descripcion}"></textarea>
-                                            <label th:for="|producto-precio-${producto.id}|" class="form-label">Precio</label>
-                                            <input th:id="|producto-precio-${producto.id}|"
-                                                   name="precio" type="number" min="0.01" step="0.01"
-                                                   class="form-control mb-2" th:value="${producto.precio}" required>
-                                            <label th:for="|producto-stock-${producto.id}|" class="form-label">Stock</label>
-                                            <input th:id="|producto-stock-${producto.id}|"
-                                                   name="stock" type="number" min="0"
-                                                   class="form-control mb-2" th:value="${producto.stock}" required>
-                                            <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
+                                              method="post"
+                                              class="mt-3">
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Nombre</label>
+
+                                                <input type="text"
+                                                       name="nombre"
+                                                       class="form-control"
+                                                       th:value="${producto.nombre}"
+                                                       maxlength="120"
+                                                       required>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Descripción</label>
+
+                                                <textarea name="descripcion"
+                                                          class="form-control"
+                                                          rows="3"
+                                                          maxlength="500"
+                                                          required
+                                                          th:text="${producto.descripcion}"></textarea>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Precio ($)</label>
+
+                                                <input type="number"
+                                                       name="precio"
+                                                       class="form-control"
+                                                       min="0.01"
+                                                       step="0.01"
+                                                       th:value="${producto.precio}"
+                                                       required>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label">Stock</label>
+
+                                                <input type="number"
+                                                       name="stock"
+                                                       class="form-control"
+                                                       min="0"
+                                                       step="1"
+                                                       th:value="${producto.stock}"
+                                                       required>
+                                            </div>
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-primary">
+                                                Guardar cambios
+                                            </button>
+
                                         </form>
+
                                     </details>
 
+                                    <!-- Desactivar producto -->
                                     <form th:if="${producto.activo}"
                                           th:action="@{/empleado/productos/{id}/desactivar(id=${producto.id})}"
                                           method="post">
@@ -159,6 +255,7 @@
 
                                     </form>
 
+                                    <!-- Activar producto -->
                                     <form th:unless="${producto.activo}"
                                           th:action="@{/empleado/productos/{id}/activar(id=${producto.id})}"
                                           method="post">
@@ -169,6 +266,7 @@
                                         </button>
 
                                     </form>
+
                                 </td>
 
                             </tr>
@@ -182,6 +280,7 @@
             </div>
         </div>
 
+        <!-- Regresar -->
         <div class="mt-4">
             <a th:href="@{/empleado/inicio}"
                class="btn btn-outline-primary">

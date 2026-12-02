@@ -72,9 +72,12 @@
                                 </td>
 
                                 <td>
-                                    <span class="badge bg-secondary"
-                                          th:text="${compra.estado}">
-                                    </span>
+									<span class="badge"
+									      th:classappend="${compra.estado.name() == 'PAGADA'} ? ' bg-success' :
+									                      (${compra.estado.name() == 'PENDIENTE'} ? ' bg-warning text-dark' :
+									                      (${compra.estado.name() == 'CANCELADA'} ? ' bg-danger' : ' bg-primary'))"
+									      th:text="${compra.estado}">
+									</span>
                                 </td>
 
                             </tr>

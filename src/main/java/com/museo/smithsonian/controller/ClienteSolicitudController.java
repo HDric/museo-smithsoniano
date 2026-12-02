@@ -1,3 +1,4 @@
+
 package com.museo.smithsonian.controller;
 
 import org.springframework.stereotype.Controller;
@@ -34,30 +35,52 @@ public class ClienteSolicitudController {
         this.usuarioRepository = usuarioRepository;
     }
 
-    @GetMapping("/cliente/solicitudes")
-    public String listarSolicitudes(Model model) {
+    // Obtener el usuario autenticado
+    private Usuario obtenerUsuarioAutenticado() {
 
         Authentication auth =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        Usuario usuario = usuarioRepository.findByCorreo(auth.getName())
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Usuario no encontrado."));
+        if (auth == null || !auth.isAuthenticated()
+                || "anonymousUser".equals(auth.getPrincipal())) {
 
-        model.addAttribute("solicitudes",
-                solicitudService.listarPorUsuario(usuario.getId()));
+            throw new IllegalArgumentException(
+                    "No existe un usuario autenticado.");
+        }
+
+        return usuarioRepository.findByCorreo(auth.getName())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Usuario no encontrado."));
+    }
+
+    // Mostrar las solicitudes del cliente
+    @GetMapping("/cliente/solicitudes")
+    public String listarSolicitudes(Model model) {
+
+        Usuario usuario = obtenerUsuarioAutenticado();
+
+        model.addAttribute(
+                "solicitudes",
+                solicitudService.listarPorUsuario(usuario.getId())
+        );
 
         return "cliente/solicitudes";
     }
 
+    // Mostrar formulario para registrar una solicitud
     @GetMapping("/cliente/solicitudes/nueva")
     public String mostrarFormulario(Model model) {
 
-        model.addAttribute("solicitud", new SolicitudClienteDTO());
+        model.addAttribute(
+                "solicitud",
+                new SolicitudClienteDTO()
+        );
 
         return "cliente/nueva-solicitud";
     }
 
+    // Registrar una nueva solicitud
     @PostMapping("/cliente/solicitudes/registrar")
     public String registrarSolicitud(
             @Valid @ModelAttribute("solicitud") SolicitudClienteDTO dto,
@@ -69,25 +92,32 @@ public class ClienteSolicitudController {
             return "cliente/nueva-solicitud";
         }
 
-        Authentication auth =
-                SecurityContextHolder.getContext().getAuthentication();
+        try {
 
-        Usuario usuario = usuarioRepository.findByCorreo(auth.getName())
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Usuario no encontrado."));
+            Usuario usuario = obtenerUsuarioAutenticado();
 
-        SolicitudCliente solicitud = new SolicitudCliente();
-        solicitud.setObservaciones(dto.getObservaciones());
+            SolicitudCliente solicitud = new SolicitudCliente();
+            solicitud.setObservaciones(dto.getObservaciones());
 
-        solicitudService.registrarSolicitud(
-                solicitud,
-                usuario,
-                request.getRemoteAddr());
+            solicitudService.registrarSolicitud(
+                    solicitud,
+                    usuario,
+                    request.getRemoteAddr()
+            );
 
-        redirectAttributes.addFlashAttribute(
-                "mensaje", "Solicitud enviada correctamente.");
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    "Solicitud enviada correctamente."
+            );
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+        }
 
         return "redirect:/cliente/solicitudes";
     }
 }
-
