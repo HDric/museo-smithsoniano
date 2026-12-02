@@ -5,15 +5,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.museo.smithsonian.entity.Rol;
+import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.enums.RolNombre;
 import com.museo.smithsonian.repository.RolRepository;
+import com.museo.smithsonian.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class DataInitializer {
 
     @Bean
     public CommandLineRunner inicializarRoles(
-            RolRepository rolRepository) {
+            RolRepository rolRepository,
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder) {
 
         return args -> {
 
@@ -39,6 +44,32 @@ public class DataInitializer {
 
                 rolRepository.save(
                         new Rol(RolNombre.CLIENTE));
+            }
+
+            String administradorCorreo = System.getenv()
+                    .getOrDefault("MUSEO_ADMIN_EMAIL", "admin@museo.local");
+            String administradorPassword = System.getenv("MUSEO_ADMIN_PASSWORD");
+
+            if (!usuarioRepository.existsByCorreo(administradorCorreo)) {
+                if (administradorPassword == null || administradorPassword.isBlank()) {
+                    System.out.println(
+                            "ADVERTENCIA: No existe el administrador inicial y MUSEO_ADMIN_PASSWORD no está configurada.");
+                } else {
+                    Rol rolAdministrador = rolRepository.findByNombre(RolNombre.ADMINISTRADOR)
+                            .orElseThrow();
+
+                    Usuario administrador = new Usuario();
+                    administrador.setNombres("Administrador");
+                    administrador.setApellidos("Museo");
+                    administrador.setCorreo(administradorCorreo);
+                    administrador.setPassword(passwordEncoder.encode(administradorPassword));
+                    administrador.setRol(rolAdministrador);
+                    administrador.setActivo(true);
+                    administrador.setBloqueado(false);
+                    usuarioRepository.save(administrador);
+
+                    System.out.println("Administrador inicial creado: " + administradorCorreo);
+                }
             }
 
             System.out.println("Roles inicializados correctamente.");
