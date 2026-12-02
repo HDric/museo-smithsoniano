@@ -16,6 +16,8 @@ public interface ColeccionRepository extends JpaRepository<Coleccion, Long> {
 
     Optional<Coleccion> findByIdAndActivaTrue(Long id);
 
+    boolean existsByNombre(String nombre);
+
     List<Coleccion> findByCategoriaIgnoreCase(String categoria);
 
     List<Coleccion> findByNombreContainingIgnoreCase(String nombre);

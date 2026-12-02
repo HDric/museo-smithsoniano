@@ -16,6 +16,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -47,6 +49,10 @@ class ManagementFormsTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    @Qualifier("inicializarRoles")
+    private CommandLineRunner inicializador;
 
     @Autowired
     private ProductoRepository productoRepository;
@@ -169,6 +175,21 @@ class ManagementFormsTest {
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/colecciones/{id}", ids.coleccionId()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void smithsonianCatalogSeedIsCreatedAndCanRunMoreThanOnce() throws Exception {
+        inicializador.run();
+        inicializador.run();
+
+        assertEquals(1, coleccionRepository.findAll().stream()
+                .filter(coleccion -> coleccion.getNombre().equals(
+                        "Aviación histórica del National Air and Space Museum"))
+                .count());
+        assertEquals(1, exposicionRepository.findAll().stream()
+                .filter(exposicion -> exposicion.getTitulo().equals(
+                        "Nation of Speed"))
+                .count());
     }
 
     @Test

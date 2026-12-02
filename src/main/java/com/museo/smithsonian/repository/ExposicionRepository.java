@@ -15,6 +15,8 @@ public interface ExposicionRepository extends JpaRepository<Exposicion, Long> {
 
     Optional<Exposicion> findByIdAndActivaTrue(Long id);
 
+    boolean existsByTitulo(String titulo);
+
     List<Exposicion> findByTituloContainingIgnoreCase(String titulo);
 
 }
