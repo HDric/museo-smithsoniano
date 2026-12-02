@@ -20,18 +20,28 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import com.museo.smithsonian.dto.LoginDTO;
+import com.museo.smithsonian.entity.Usuario;
+import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.AuthService;
+import com.museo.smithsonian.service.BitacoraService;
 
 @Controller
 public class AuthController {
 
     private final AuthService authService;
+    private final UsuarioRepository usuarioRepository;
+    private final BitacoraService bitacoraService;
 
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            UsuarioRepository usuarioRepository,
+            BitacoraService bitacoraService) {
         this.authService = authService;
+        this.usuarioRepository = usuarioRepository;
+        this.bitacoraService = bitacoraService;
     }
 
     // Mostrar formulario de inicio de sesión
@@ -94,6 +104,15 @@ public class AuthController {
                     response
             );
 
+            usuarioRepository.findByCorreo(loginDTO.getCorreo().trim()).ifPresent(usuario ->
+                    bitacoraService.registrarAccion(
+                            "LOGIN_EXITOSO",
+                            "Inicio de sesión correcto",
+                            request.getRemoteAddr(),
+                            usuario
+                    )
+            );
+
             // Redirigir según el rol
             if (authentication.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR"))) {
@@ -126,6 +145,14 @@ public class AuthController {
         } catch (AuthenticationException e) {
 
             SecurityContextHolder.clearContext();
+
+            Usuario usuario = usuarioRepository.findByCorreo(loginDTO.getCorreo().trim()).orElse(null);
+            bitacoraService.registrarAccion(
+                    "LOGIN_FALLIDO",
+                    "Intento de inicio de sesión fallido",
+                    request.getRemoteAddr(),
+                    usuario
+            );
 
             model.addAttribute("error",
                     "Correo o contraseña incorrectos.");

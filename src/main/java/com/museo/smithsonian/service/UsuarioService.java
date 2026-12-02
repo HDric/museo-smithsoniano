@@ -2,6 +2,7 @@
 package com.museo.smithsonian.service;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,8 @@ import com.museo.smithsonian.entity.Rol;
 @Service
 @Transactional
 public class UsuarioService {
+
+    private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,}$");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -90,6 +93,16 @@ public class UsuarioService {
             Usuario administrador,
             String ipCliente) {
 
+        if (nombres == null || nombres.isBlank() || nombres.length() > 100
+                || apellidos == null || apellidos.isBlank() || apellidos.length() > 100) {
+            throw new IllegalArgumentException("Los nombres y apellidos son obligatorios y no pueden superar 100 caracteres.");
+        }
+        if (correo == null || correo.isBlank() || correo.length() > 150) {
+            throw new IllegalArgumentException("El correo es obligatorio y no puede superar 150 caracteres.");
+        }
+        if (password == null || !PASSWORD_PATTERN.matcher(password).matches()) {
+            throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres, incluyendo letras y números.");
+        }
         if (usuarioRepository.existsByCorreo(correo)) {
             throw new IllegalArgumentException("El correo electrónico ya se encuentra registrado.");
         }

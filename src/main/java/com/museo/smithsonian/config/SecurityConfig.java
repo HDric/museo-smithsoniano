@@ -11,8 +11,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.museo.smithsonian.repository.UsuarioRepository;
+import com.museo.smithsonian.service.BitacoraService;
+
 @Configuration
 public class SecurityConfig {
+
+    private final UsuarioRepository usuarioRepository;
+    private final BitacoraService bitacoraService;
+
+    public SecurityConfig(UsuarioRepository usuarioRepository, BitacoraService bitacoraService) {
+        this.usuarioRepository = usuarioRepository;
+        this.bitacoraService = bitacoraService;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -78,7 +89,19 @@ public class SecurityConfig {
             // Configuración del cierre de sesión
             .logout(logout -> logout
                 .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    if (authentication != null) {
+                        usuarioRepository.findByCorreo(authentication.getName()).ifPresent(usuario ->
+                                bitacoraService.registrarAccion(
+                                        "LOGOUT",
+                                        "El usuario cerró la sesión",
+                                        request.getRemoteAddr(),
+                                        usuario
+                                )
+                        );
+                    }
+                    response.sendRedirect("/login?logout");
+                })
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
             )
