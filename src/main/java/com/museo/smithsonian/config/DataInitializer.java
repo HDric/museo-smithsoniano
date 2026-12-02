@@ -103,20 +103,23 @@ public class DataInitializer {
                 "National Air and Space Museum",
                 "Explora aeronaves y objetos que cuentan la historia de la aviación. "
                         + "Entre sus piezas más emblemáticas está el Wright Flyer de 1903, "
-                        + "el avión con el que Wilbur y Orville Wright realizaron su primer vuelo propulsado.");
+                        + "el avión con el que Wilbur y Orville Wright realizaron su primer vuelo propulsado.",
+                "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=85");
         agregarColeccionSiNoExiste(
                 coleccionRepository,
                 "Exploración espacial del National Air and Space Museum",
                 "National Air and Space Museum",
                 "Una selección de objetos que documentan la exploración del espacio, "
-                        + "desde los primeros vuelos espaciales hasta las misiones Apolo.");
+                        + "desde los primeros vuelos espaciales hasta las misiones Apolo.",
+                "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=85");
         agregarColeccionSiNoExiste(
                 coleccionRepository,
                 "Historia estadounidense del National Museum of American History",
                 "National Museum of American History",
                 "Objetos que narran la historia y la cultura de Estados Unidos. "
                         + "Sus fondos incluyen piezas emblemáticas como la bandera "
-                        + "Star-Spangled Banner y objetos de la vida cotidiana.");
+                        + "Star-Spangled Banner y objetos de la vida cotidiana.",
+                "https://images.unsplash.com/photo-1564399579883-451a5d44ec08?auto=format&fit=crop&w=1200&q=85");
 
         agregarExposicionSiNoExiste(
                 exposicionRepository,
@@ -124,28 +127,40 @@ public class DataInitializer {
                 "La exposición cuenta quiénes fueron Wilbur y Orville Wright, "
                         + "cómo desarrollaron su invento y cómo reaccionó el mundo. "
                         + "En el centro de la galería se encuentra el Wright Flyer original de 1903.",
-                null);
+                null,
+                "https://images.unsplash.com/photo-1524591652733-73fa1ae7b5ee?auto=format&fit=crop&w=1200&q=85");
         agregarExposicionSiNoExiste(
                 exposicionRepository,
                 "Nation of Speed",
                 "Recorre la búsqueda de velocidad en la tierra, el mar, el aire y el espacio, "
                         + "y cómo esa búsqueda ha influido en la tecnología y la cultura.",
-                null);
+                null,
+                "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1200&q=85");
         agregarExposicionSiNoExiste(
                 exposicionRepository,
                 "One World Connected",
                 "Explora cómo la aviación y los vuelos espaciales transformaron la manera "
                         + "de conectar lugares distantes y de comprender la Tierra como un hogar compartido.",
-                null);
+                null,
+                "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=85");
     }
 
     private void agregarColeccionSiNoExiste(
             ColeccionRepository coleccionRepository,
             String nombre,
             String categoria,
-            String descripcion) {
+            String descripcion,
+            String imagenUrl) {
 
         if (coleccionRepository.existsByNombre(nombre)) {
+            coleccionRepository.findAll().stream()
+                    .filter(coleccion -> nombre.equals(coleccion.getNombre()))
+                    .forEach(coleccion -> {
+                        if (coleccion.getImagenUrl() == null || coleccion.getImagenUrl().isBlank()) {
+                            coleccion.setImagenUrl(imagenUrl);
+                            coleccionRepository.save(coleccion);
+                        }
+                    });
             return;
         }
 
@@ -153,6 +168,7 @@ public class DataInitializer {
         coleccion.setNombre(nombre);
         coleccion.setCategoria(categoria);
         coleccion.setDescripcion(descripcion);
+        coleccion.setImagenUrl(imagenUrl);
         coleccion.setActiva(true);
         coleccionRepository.save(coleccion);
     }
@@ -161,9 +177,18 @@ public class DataInitializer {
             ExposicionRepository exposicionRepository,
             String titulo,
             String descripcion,
-            String ubicacion) {
+            String ubicacion,
+            String imagenUrl) {
 
         if (exposicionRepository.existsByTitulo(titulo)) {
+            exposicionRepository.findAll().stream()
+                    .filter(exposicion -> titulo.equals(exposicion.getTitulo()))
+                    .forEach(exposicion -> {
+                        if (exposicion.getImagenUrl() == null || exposicion.getImagenUrl().isBlank()) {
+                            exposicion.setImagenUrl(imagenUrl);
+                            exposicionRepository.save(exposicion);
+                        }
+                    });
             return;
         }
 
@@ -171,6 +196,7 @@ public class DataInitializer {
         exposicion.setTitulo(titulo);
         exposicion.setDescripcion(descripcion);
         exposicion.setUbicacion(ubicacion);
+        exposicion.setImagenUrl(imagenUrl);
         exposicion.setActiva(true);
         exposicionRepository.save(exposicion);
     }
