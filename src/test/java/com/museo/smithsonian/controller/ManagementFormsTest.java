@@ -25,6 +25,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.ActiveProfiles;
 
 import com.museo.smithsonian.entity.Coleccion;
 import com.museo.smithsonian.entity.Compra;
@@ -45,6 +46,7 @@ import com.museo.smithsonian.repository.UsuarioRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
+@ActiveProfiles("test")
 class ManagementFormsTest {
 
     @Autowired
@@ -119,6 +121,31 @@ class ManagementFormsTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(
                         "/admin/usuarios/" + ids.usuarioId() + "/editar")));
+    }
+
+    @Test
+    void loginPageSharesTheMuseumIdentityWithoutRepeatingTheLandingLayout() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/login"))
+                .andExpect(content().string(containsString("/css/home.css")))
+                .andExpect(content().string(containsString("class=\"login-section\"")))
+                .andExpect(content().string(containsString("Bienvenido")))
+                .andExpect(content().string(not(containsString("class=\"artwork\""))))
+                .andExpect(content().string(containsString("action=\"/login\"")));
+    }
+
+    @Test
+    void registrationPageSharesTheMuseumVisualIdentity() throws Exception {
+        mockMvc.perform(get("/registro"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/registro"))
+                .andExpect(content().string(containsString("/css/home.css")))
+                .andExpect(content().string(containsString("class=\"register-shell\"")))
+                .andExpect(content().string(containsString("action=\"/registro\"")))
+                .andExpect(content().string(containsString("name=\"nombres\"")))
+                .andExpect(content().string(containsString("name=\"apellidos\"")))
+                .andExpect(content().string(not(containsString("class=\"artwork\""))));
     }
 
     @Test

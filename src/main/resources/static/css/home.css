@@ -93,6 +93,139 @@ body.home-page {
         var(--paper);
 }
 
+.login-page {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+}
+
+.login-section {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(3rem, 7vw, 5.5rem) 0;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(214, 166, 79, 0.13), transparent 34rem),
+        var(--paper);
+}
+
+.login-shell {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.register-shell {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.register-form-panel {
+    max-width: none;
+}
+
+.login-heading {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.login-heading .eyebrow {
+    justify-content: center;
+    margin-bottom: 0.9rem;
+}
+
+.login-heading h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.6rem, 7vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 1.05;
+}
+
+.login-heading h1 em {
+    color: var(--terracotta);
+    font-weight: 500;
+}
+
+.login-heading > p:last-child {
+    margin: 0.85rem 0 0;
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+.login-form-panel {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid #e8e7e1;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 16px 36px rgba(29, 48, 57, 0.06);
+}
+
+.login-form-panel::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--terracotta), var(--navy));
+    content: "";
+}
+
+.login-form-panel .form-label {
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 650;
+}
+
+.login-form-panel .form-control {
+    min-height: 48px;
+    border-color: #dedfd9;
+    border-radius: 0.65rem;
+    background: #fff;
+}
+
+.login-form-panel .form-control:focus {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 0.2rem rgba(189, 112, 84, 0.15);
+}
+
+.login-form-panel .alert {
+    font-size: 0.88rem;
+}
+
+.login-form-panel .btn-primary-cta {
+    min-height: 50px;
+}
+
+.login-register-prompt {
+    margin: 1.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+    text-align: center;
+}
+
+.login-register-prompt a {
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-register-prompt a:hover {
+    color: var(--terracotta);
+    text-decoration: underline;
+}
+
+.login-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
 .eyebrow {
     display: flex;
     align-items: center;
@@ -541,6 +674,10 @@ body.home-page {
 @media (max-width: 767.98px) {
     .home-navbar {
         min-height: 72px;
+    }
+
+    .login-section {
+        padding: 3.5rem 0;
     }
 
     .museum-brand {
