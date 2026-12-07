@@ -1,314 +1,113 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Panel de Cliente | Museo Smithsoniano</title>
+    <meta name="theme-color" content="#f7f5ef">
+    <title>Panel de cliente | Museo Smithsoniano</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
-
-    <style>
-        body {
-            background-color: #f4f6f9;
-        }
-
-        .navbar {
-            background-color: #17365d;
-        }
-
-        .navbar-brand {
-            font-weight: bold;
-        }
-
-        .dashboard-title {
-            color: #17365d;
-            font-weight: bold;
-        }
-
-        .stat-card {
-            border: none;
-            border-radius: 12px;
-            transition: transform 0.2s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .stat-number {
-            font-size: 2rem;
-            font-weight: bold;
-        }
-
-        .menu-card {
-            border: none;
-            border-radius: 12px;
-            height: 100%;
-        }
-
-        footer {
-            background-color: #17365d;
-            color: white;
-        }
-    </style>
+    <link th:href="@{/css/home.css}" rel="stylesheet">
+    <link th:href="@{/css/client.css}" rel="stylesheet">
 </head>
 
-<body>
+<body class="home-page client-page">
+    <nav th:replace="~{fragments/cliente :: navbar('inicio')}"></nav>
 
-    <!-- Barra de navegación -->
-    <nav class="navbar navbar-expand-lg navbar-dark">
-
-        <div class="container">
-
-            <a class="navbar-brand" th:href="@{/cliente/inicio}">
-                Museo Smithsoniano
-            </a>
-
-            <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#menuPrincipal">
-
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-
-                <ul class="navbar-nav ms-auto">
-
-                    <li class="nav-item">
-                        <a class="nav-link active"
-                           th:href="@{/cliente/inicio}">
-                            Inicio
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           th:href="@{/cliente/compras}">
-                            Mis compras
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           th:href="@{/cliente/solicitudes}">
-                            Mis solicitudes
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           th:href="@{/cliente/cambiar-password}">
-                            Cambiar contraseña
-                        </a>
-                    </li>
-
-                </ul>
-
-                <form th:action="@{/logout}" method="post"
-                      class="ms-lg-3">
-
-                    <button type="submit"
-                            class="btn btn-outline-light btn-sm">
-                        Cerrar sesión
-                    </button>
-
-                </form>
-
+    <main class="container client-main">
+        <header class="client-page-header">
+            <div>
+                <p class="eyebrow"><span aria-hidden="true"></span> Tu espacio en el museo</p>
+                <h1 class="client-dashboard-title">
+                    Bienvenido, <em th:text="${nombreUsuario}">Cliente</em>
+                </h1>
+                <p>Consulta tu actividad y continúa disfrutando de todo lo que el museo tiene para ofrecerte.</p>
             </div>
-        </div>
-    </nav>
+        </header>
 
-    <!-- Contenido principal -->
-    <main class="container py-5">
-
-        <div class="mb-4">
-
-            <h1 class="dashboard-title">
-                Bienvenido,
-                <span th:text="${nombreUsuario}">Cliente</span>
-            </h1>
-
-            <p class="text-muted">
-                Desde aquí puedes consultar tu actividad en el
-                Museo Smithsoniano.
-            </p>
-
-        </div>
-
-        <!-- Indicadores -->
-        <div class="row g-4 mb-5">
-
+        <section class="row g-3 mb-5" aria-label="Resumen de actividad">
             <div class="col-12 col-md-6">
-
-                <div class="card stat-card shadow-sm">
-
+                <article class="card client-card client-stat-card">
                     <div class="card-body">
-
-                        <h5 class="text-muted">
-                            Mis compras
-                        </h5>
-
-                        <p class="stat-number text-primary"
-                           th:text="${totalCompras}">0</p>
-
-                        <span class="text-muted">
-                            Compras registradas
-                        </span>
-
+                        <p class="client-stat-label">Mis compras</p>
+                        <p class="client-stat-number" th:text="${totalCompras}">0</p>
+                        <span class="client-stat-caption">Compras registradas</span>
                     </div>
-                </div>
-
+                </article>
             </div>
-
             <div class="col-12 col-md-6">
-
-                <div class="card stat-card shadow-sm">
-
+                <article class="card client-card client-stat-card client-stat-card-warm">
                     <div class="card-body">
-
-                        <h5 class="text-muted">
-                            Mis solicitudes
-                        </h5>
-
-                        <p class="stat-number text-success"
-                           th:text="${totalSolicitudes}">0</p>
-
-                        <span class="text-muted">
-                            Solicitudes enviadas
-                        </span>
-
+                        <p class="client-stat-label">Mis solicitudes</p>
+                        <p class="client-stat-number" th:text="${totalSolicitudes}">0</p>
+                        <span class="client-stat-caption">Solicitudes enviadas</span>
                     </div>
+                </article>
+            </div>
+        </section>
+
+        <section aria-labelledby="account-options-title">
+            <p class="eyebrow"><span aria-hidden="true"></span> A tu alcance</p>
+            <h2 class="client-section-title" id="account-options-title">Explora tu cuenta</h2>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <article class="card client-card client-action-card">
+                        <div class="card-body d-flex flex-column align-items-start gap-3">
+                            <span class="client-action-mark" aria-hidden="true">01</span>
+                            <h3 class="client-card-title">Productos del museo</h3>
+                            <p class="card-text">Explora los productos disponibles y realiza una compra.</p>
+                            <a th:href="@{/cliente/compras/nueva}" class="btn btn-client-primary">
+                                Comprar productos <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
                 </div>
 
-            </div>
-
-        </div>
-
-        <!-- Opciones del cliente -->
-        <h3 class="dashboard-title mb-4">
-            Mi cuenta
-        </h3>
-
-        <div class="row g-4">
-
-            <div class="col-12 col-md-4">
-
-                <div class="card menu-card shadow-sm">
-
-                    <div class="card-body">
-
-                        <h5 class="card-title">
-                            Productos del museo
-                        </h5>
-
-                        <p class="card-text text-muted">
-                            Explora los productos disponibles y realiza una compra.
-                        </p>
-
-                        <a th:href="@{/cliente/compras/nueva}"
-                           class="btn btn-primary">
-                            Comprar productos
-                        </a>
-
-                    </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <article class="card client-card client-action-card">
+                        <div class="card-body d-flex flex-column align-items-start gap-3">
+                            <span class="client-action-mark" aria-hidden="true">02</span>
+                            <h3 class="client-card-title">Historial de compras</h3>
+                            <p class="card-text">Consulta los detalles y estados de tus compras en el museo.</p>
+                            <a th:href="@{/cliente/compras}" class="btn btn-client-outline">
+                                Ver mis compras <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
                 </div>
 
-            </div>
-
-            <div class="col-12 col-md-4">
-
-                <div class="card menu-card shadow-sm">
-
-                    <div class="card-body">
-
-                        <h5 class="card-title">
-                            Historial de compras
-                        </h5>
-
-                        <p class="card-text text-muted">
-                            Consulta los detalles y estados de tus
-                            compras realizadas en el museo.
-                        </p>
-
-                        <a th:href="@{/cliente/compras}"
-                           class="btn btn-primary">
-                            Ver mis compras
-                        </a>
-
-                    </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <article class="card client-card client-action-card">
+                        <div class="card-body d-flex flex-column align-items-start gap-3">
+                            <span class="client-action-mark" aria-hidden="true">03</span>
+                            <h3 class="client-card-title">Solicitudes al museo</h3>
+                            <p class="card-text">Envía solicitudes y consulta su estado de revisión.</p>
+                            <a th:href="@{/cliente/solicitudes/nueva}" class="btn btn-client-outline">
+                                Enviar solicitud <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
                 </div>
 
-            </div>
-
-            <div class="col-12 col-md-4">
-
-                <div class="card menu-card shadow-sm">
-
-                    <div class="card-body">
-
-                        <h5 class="card-title">
-                            Solicitudes al museo
-                        </h5>
-
-                        <p class="card-text text-muted">
-                            Envía nuevas solicitudes y consulta
-                            su estado de revisión.
-                        </p>
-
-                        <a th:href="@{/cliente/solicitudes/nueva}"
-                           class="btn btn-primary">
-                            Enviar solicitud
-                        </a>
-
-                    </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <article class="card client-card client-action-card">
+                        <div class="card-body d-flex flex-column align-items-start gap-3">
+                            <span class="client-action-mark" aria-hidden="true">04</span>
+                            <h3 class="client-card-title">Seguridad de mi cuenta</h3>
+                            <p class="card-text">Actualiza tu contraseña para mantener protegida tu cuenta.</p>
+                            <a th:href="@{/cliente/cambiar-password}" class="btn btn-client-outline">
+                                Cambiar contraseña <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
                 </div>
-
             </div>
-
-            <div class="col-12 col-md-4">
-
-                <div class="card menu-card shadow-sm">
-
-                    <div class="card-body">
-
-                        <h5 class="card-title">
-                            Seguridad de mi cuenta
-                        </h5>
-
-                        <p class="card-text text-muted">
-                            Actualiza tu contraseña para mantener
-                            protegida tu cuenta.
-                        </p>
-
-                        <a th:href="@{/cliente/cambiar-password}"
-                           class="btn btn-primary">
-                            Cambiar contraseña
-                        </a>
-
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
+        </section>
     </main>
 
-    <!-- Pie de página -->
-    <footer class="text-center py-3 mt-5">
-
-        <p class="mb-0">
-            © 2026 Museo Smithsoniano - Sistema de Gestión
-        </p>
-
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-    </script>
-
+    <footer th:replace="~{fragments/cliente :: footer}"></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

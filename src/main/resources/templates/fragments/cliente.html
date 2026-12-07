@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <nav th:fragment="navbar(activePage)"
+         class="navbar navbar-expand-lg home-navbar client-navbar">
+        <div class="container">
+            <a class="navbar-brand museum-brand" th:href="@{/cliente/inicio}"
+               aria-label="Museo Smithsoniano, panel del cliente">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span>Museo <strong>Smithsoniano</strong></span>
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuCliente"
+                    aria-controls="menuCliente"
+                    aria-expanded="false"
+                    aria-label="Abrir menú de navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuCliente">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link client-nav-link"
+                           th:classappend="${activePage == 'inicio'} ? ' active' : ''"
+                           th:attr="aria-current=${activePage == 'inicio'} ? 'page' : null"
+                           th:href="@{/cliente/inicio}">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link client-nav-link"
+                           th:classappend="${activePage == 'compras'} ? ' active' : ''"
+                           th:attr="aria-current=${activePage == 'compras'} ? 'page' : null"
+                           th:href="@{/cliente/compras}">Mis compras</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link client-nav-link"
+                           th:classappend="${activePage == 'solicitudes'} ? ' active' : ''"
+                           th:attr="aria-current=${activePage == 'solicitudes'} ? 'page' : null"
+                           th:href="@{/cliente/solicitudes}">Mis solicitudes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link client-nav-link"
+                           th:classappend="${activePage == 'password'} ? ' active' : ''"
+                           th:attr="aria-current=${activePage == 'password'} ? 'page' : null"
+                           th:href="@{/cliente/cambiar-password}">Seguridad</a>
+                    </li>
+                </ul>
+
+                <form th:action="@{/logout}" method="post" class="ms-lg-3">
+                    <button type="submit" class="btn btn-client-logout">
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <footer th:fragment="footer" class="home-footer client-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <a class="footer-brand" th:href="@{/}">Museo Smithsoniano</a>
+            <p class="mb-0">© 2026 Museo Smithsoniano · Un espacio para la curiosidad.</p>
+        </div>
+    </footer>
+</body>
+</html>

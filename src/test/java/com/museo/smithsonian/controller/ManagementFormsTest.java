@@ -149,6 +149,43 @@ class ManagementFormsTest {
     }
 
     @Test
+    void clientPagesShareTheMuseumIdentityAndNavigation() throws Exception {
+        guardarDatosDePrueba();
+        Rol rolCliente = rolRepository.findByNombre(RolNombre.CLIENTE).orElseThrow();
+        Usuario cliente = new Usuario();
+        cliente.setNombres("Cliente");
+        cliente.setApellidos("Prueba");
+        cliente.setCorreo("cliente-forms@example.test");
+        cliente.setPassword("not-used-by-this-test");
+        cliente.setRol(rolCliente);
+        cliente.setActivo(true);
+        cliente.setBloqueado(false);
+        usuarioRepository.saveAndFlush(cliente);
+        autenticar(cliente.getCorreo(), "ROLE_CLIENTE");
+
+        try {
+            for (String ruta : List.of(
+                    "/cliente/inicio",
+                    "/cliente/compras",
+                    "/cliente/compras/nueva",
+                    "/cliente/solicitudes",
+                    "/cliente/solicitudes/nueva",
+                    "/cliente/cambiar-password")) {
+                mockMvc.perform(get(ruta))
+                        .andExpect(status().isOk())
+                        .andExpect(content().string(containsString("/css/home.css")))
+                        .andExpect(content().string(containsString("/css/client.css")))
+                        .andExpect(content().string(containsString("home-navbar client-navbar")))
+                        .andExpect(content().string(containsString("class=\"brand-mark\"")))
+                        .andExpect(content().string(containsString("Cerrar sesión")))
+                        .andExpect(content().string(not(containsString("class=\"artwork\""))));
+            }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
     void publicCatalogPagesShowActiveItemsAndHideInactiveOnes() throws Exception {
         TestIds ids = guardarDatosDePrueba();
         Coleccion coleccion = coleccionRepository.findById(ids.coleccionId()).orElseThrow();
