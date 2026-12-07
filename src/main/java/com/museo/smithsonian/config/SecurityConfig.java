@@ -87,7 +87,7 @@ public class SecurityConfig {
             // Configuración de sesiones
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                .sessionFixation(fixation -> fixation.migrateSession())
+                .sessionFixation(fixation -> fixation.changeSessionId())
             )
 
             // Configuración del cierre de sesión

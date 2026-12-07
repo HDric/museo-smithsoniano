@@ -23,7 +23,7 @@ public class SolicitudCliente {
     @Column(nullable = false, length = 30)
     private EstadoSolicitud estado;
 
-    @Column(length = 500)
+    @Column(length = 1000)
     private String observaciones;
 
     @Column(name = "fecha_solicitud", nullable = false)

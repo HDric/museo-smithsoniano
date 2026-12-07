@@ -90,6 +90,10 @@ public class AuthController {
                     loginDTO.getPassword()
             );
 
+            if (request.getSession(false) != null) {
+                request.changeSessionId();
+            }
+
             // Crear y guardar el contexto de seguridad
             SecurityContext context =
                     SecurityContextHolder.createEmptyContext();

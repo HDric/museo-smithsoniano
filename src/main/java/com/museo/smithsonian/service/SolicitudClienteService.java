@@ -46,6 +46,11 @@ public class SolicitudClienteService {
                     "La descripción de la solicitud es obligatoria.");
         }
 
+        if (solicitud.getObservaciones().length() > 1000) {
+            throw new IllegalArgumentException(
+                    "La solicitud no puede superar los 1000 caracteres.");
+        }
+
         if (solicitud.getObservaciones().trim().length() < 10) {
             throw new IllegalArgumentException(
                     "La solicitud debe contener al menos 10 caracteres.");

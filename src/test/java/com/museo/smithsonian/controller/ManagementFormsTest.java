@@ -3,6 +3,7 @@ package com.museo.smithsonian.controller;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -24,6 +25,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -42,6 +45,7 @@ import com.museo.smithsonian.repository.DetalleCompraRepository;
 import com.museo.smithsonian.repository.ExposicionRepository;
 import com.museo.smithsonian.repository.ProductoRepository;
 import com.museo.smithsonian.repository.RolRepository;
+import com.museo.smithsonian.repository.SolicitudClienteRepository;
 import com.museo.smithsonian.repository.UsuarioRepository;
 
 @SpringBootTest
@@ -80,11 +84,18 @@ class ManagementFormsTest {
     @Autowired
     private RolRepository rolRepository;
 
+    @Autowired
+    private SolicitudClienteRepository solicitudClienteRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @AfterEach
     void limpiarDatos() {
         detalleCompraRepository.deleteAll();
         compraRepository.deleteAll();
         bitacoraRepository.deleteAll();
+        solicitudClienteRepository.deleteAll();
         usuarioRepository.deleteAll();
         productoRepository.deleteAll();
         coleccionRepository.deleteAll();
@@ -133,6 +144,73 @@ class ManagementFormsTest {
                 .andExpect(content().string(containsString("Bienvenido")))
                 .andExpect(content().string(not(containsString("class=\"artwork\""))))
                 .andExpect(content().string(containsString("action=\"/login\"")));
+    }
+
+    @Test
+    void successfulLoginChangesExistingSessionIdAndPreservesItsAttributes() throws Exception {
+        Rol rolCliente = rolRepository.findByNombre(RolNombre.CLIENTE).orElseThrow();
+        Usuario cliente = new Usuario();
+        cliente.setNombres("Cliente");
+        cliente.setApellidos("Prueba");
+        cliente.setCorreo("cliente-login@example.test");
+        cliente.setPassword(passwordEncoder.encode("Prueba1234"));
+        cliente.setRol(rolCliente);
+        cliente.setActivo(true);
+        cliente.setBloqueado(false);
+        usuarioRepository.saveAndFlush(cliente);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("preLoginMarker", "preserved");
+        String originalSessionId = session.getId();
+
+        try {
+            mockMvc.perform(post("/login")
+                            .session(session)
+                            .param("correo", cliente.getCorreo())
+                            .param("password", "Prueba1234"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/cliente/inicio"));
+
+            assertNotEquals(originalSessionId, session.getId());
+            assertEquals("preserved", session.getAttribute("preLoginMarker"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void customerRequestAcceptsAndPersists1000CharactersButRejects1001() throws Exception {
+        Rol rolCliente = rolRepository.findByNombre(RolNombre.CLIENTE).orElseThrow();
+        Usuario cliente = new Usuario();
+        cliente.setNombres("Cliente");
+        cliente.setApellidos("Prueba");
+        cliente.setCorreo("cliente-solicitud@example.test");
+        cliente.setPassword("not-used-by-this-test");
+        cliente.setRol(rolCliente);
+        cliente.setActivo(true);
+        cliente.setBloqueado(false);
+        usuarioRepository.saveAndFlush(cliente);
+        autenticar(cliente.getCorreo(), "ROLE_CLIENTE");
+
+        try {
+            mockMvc.perform(post("/cliente/solicitudes/registrar")
+                            .param("observaciones", "a".repeat(1000)))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/cliente/solicitudes"));
+
+            assertEquals(1, solicitudClienteRepository.count());
+            assertEquals(1000, solicitudClienteRepository.findAll().get(0)
+                    .getObservaciones().length());
+
+            mockMvc.perform(post("/cliente/solicitudes/registrar")
+                            .param("observaciones", "a".repeat(1001)))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("cliente/nueva-solicitud"));
+
+            assertEquals(1, solicitudClienteRepository.count());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test

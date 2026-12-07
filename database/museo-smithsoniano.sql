@@ -61,11 +61,14 @@ CREATE TABLE IF NOT EXISTS solicitudes_cliente (
     id BIGSERIAL PRIMARY KEY,
     usuario_id BIGINT NOT NULL REFERENCES usuarios(id),
     estado VARCHAR(30) NOT NULL,
-    observaciones VARCHAR(500),
+    observaciones VARCHAR(1000),
     fecha_solicitud TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_revision TIMESTAMP,
     revisado_por BIGINT REFERENCES usuarios(id)
 );
+
+ALTER TABLE solicitudes_cliente
+    ALTER COLUMN observaciones TYPE VARCHAR(1000);
 
 CREATE TABLE IF NOT EXISTS compras (
     id BIGSERIAL PRIMARY KEY,
