@@ -19,12 +19,17 @@
 
     <main class="container management-main">
 
-        <!-- Encabezado -->
-        <div class="mb-4">
-            <h2 class="fw-bold">Administración de exposiciones</h2>
-            <p class="text-muted">
-                Consulta y administra las exposiciones del museo.
-            </p>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold">Administración de exposiciones</h2>
+                <p class="text-muted mb-0">
+                    Consulta y administra las exposiciones del museo.
+                </p>
+            </div>
+            <button type="button" class="btn btn-primary"
+                    data-bs-toggle="modal" data-bs-target="#exposicionModal">
+                Registrar exposición
+            </button>
         </div>
 
         <!-- Mensajes -->
@@ -38,85 +43,60 @@
              th:text="${error}">
         </div>
 
-        <!-- Registrar exposición -->
-        <div class="card shadow-sm border-0 rounded-4 mb-4">
-            <div class="card-body p-4">
-
-                <h4 class="mb-3">Registrar nueva exposición</h4>
-
-                <form th:action="@{/empleado/exposiciones}"
-                      th:object="${exposicionDTO}"
-                      method="post">
-
-                    <div class="mb-3">
-                        <label for="titulo" class="form-label">Título</label>
-                        <input type="text"
-                               id="titulo"
-                               th:field="*{titulo}"
-                               class="form-control"
-                               maxlength="150"
-                               required>
+        <div class="modal fade" id="exposicionModal" tabindex="-1"
+             aria-labelledby="exposicionModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="exposicionModalLabel">Registrar nueva exposición</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Cerrar"></button>
                     </div>
-
-                    <div class="mb-3">
-                        <label for="descripcion" class="form-label">Descripción</label>
-                        <textarea id="descripcion"
-                                  th:field="*{descripcion}"
-                                  class="form-control"
-                                  rows="3"
-                                  maxlength="1000"
-                                  required></textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="ubicacion" class="form-label">Ubicación</label>
-                        <input type="text"
-                               id="ubicacion"
-                               th:field="*{ubicacion}"
-                               class="form-control"
-                               maxlength="150"
-                               required>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="fechaInicio" class="form-label">
-                                Fecha de inicio
-                            </label>
-                            <input type="date"
-                                   id="fechaInicio"
-                                   th:field="*{fechaInicio}"
-                                   class="form-control">
+                    <form th:action="@{/empleado/exposiciones}"
+                          th:object="${exposicionDTO}"
+                          method="post">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">Título</label>
+                                <input type="text" id="titulo" th:field="*{titulo}"
+                                       class="form-control" maxlength="150" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label">Descripción</label>
+                                <textarea id="descripcion" th:field="*{descripcion}"
+                                          class="form-control" rows="3" maxlength="1000"
+                                          required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="ubicacion" class="form-label">Ubicación</label>
+                                <input type="text" id="ubicacion" th:field="*{ubicacion}"
+                                       class="form-control" maxlength="150" required>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="fechaInicio" class="form-label">Fecha de inicio</label>
+                                    <input type="date" id="fechaInicio" th:field="*{fechaInicio}"
+                                           class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="fechaFin" class="form-label">Fecha de finalización</label>
+                                    <input type="date" id="fechaFin" th:field="*{fechaFin}"
+                                           class="form-control">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="imagenUrl" class="form-label">URL de imagen</label>
+                                <input type="url" id="imagenUrl" th:field="*{imagenUrl}"
+                                       class="form-control" maxlength="500">
+                            </div>
                         </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label for="fechaFin" class="form-label">
-                                Fecha de finalización
-                            </label>
-                            <input type="date"
-                                   id="fechaFin"
-                                   th:field="*{fechaFin}"
-                                   class="form-control">
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Registrar exposición</button>
                         </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="imagenUrl" class="form-label">
-                            URL de imagen
-                        </label>
-                        <input type="url"
-                               id="imagenUrl"
-                               th:field="*{imagenUrl}"
-                               class="form-control"
-                               maxlength="500">
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        Registrar exposición
-                    </button>
-
-                </form>
-
+                    </form>
+                </div>
             </div>
         </div>
 

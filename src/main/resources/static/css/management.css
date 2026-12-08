@@ -241,6 +241,24 @@
     font-weight: 650;
 }
 
+.management-page .modal-content {
+    overflow: hidden;
+    border: 1px solid #e4e1eb;
+    border-radius: 1rem;
+    box-shadow: 0 20px 55px rgba(46, 48, 69, 0.18);
+}
+
+.management-page .modal-header,
+.management-page .modal-footer {
+    border-color: #e4e1eb;
+}
+
+.management-page .modal-title {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+}
+
 .management-page .form-control,
 .management-page .form-select {
     min-height: 48px;
@@ -413,6 +431,20 @@
 .management-page.employee-page .card-header {
     border-bottom-color: #e0e8df;
     background: #e9efe5;
+}
+
+.management-page.employee-page .modal-header {
+    background: #e9efe5;
+}
+
+.management-page.employee-page .modal-header,
+.management-page.employee-page .modal-footer {
+    border-color: #e0e8df;
+}
+
+.management-page.employee-page .modal-content {
+    border-color: #e0e8df;
+    box-shadow: 0 20px 55px rgba(41, 58, 55, 0.18);
 }
 
 .management-page.employee-page .form-control,

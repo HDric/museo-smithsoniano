@@ -118,16 +118,22 @@ class ManagementFormsTest {
 
         mockMvc.perform(get("/empleado/productos"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-bs-target=\"#productoModal\"")))
+                .andExpect(content().string(containsString("action=\"/empleado/productos\"")))
                 .andExpect(content().string(containsString(
                         "/empleado/productos/" + ids.productoId() + "/editar")));
 
         mockMvc.perform(get("/empleado/colecciones"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-bs-target=\"#coleccionModal\"")))
+                .andExpect(content().string(containsString("action=\"/empleado/colecciones\"")))
                 .andExpect(content().string(containsString(
                         "/empleado/colecciones/" + ids.coleccionId() + "/editar")));
 
         mockMvc.perform(get("/empleado/exposiciones"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-bs-target=\"#exposicionModal\"")))
+                .andExpect(content().string(containsString("action=\"/empleado/exposiciones\"")))
                 .andExpect(content().string(containsString(
                         "/empleado/exposiciones/" + ids.exposicionId() + "/editar")));
 
