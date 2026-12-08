@@ -12,7 +12,18 @@ lee las variables de conexión de un archivo `.env` en la raíz del proyecto
 2. Crea la base de datos `bd_smithsoniam` en PostgreSQL.
 3. Ejecuta `database/museo-smithsoniano.sql` conectado a esa base. El script
    crea las tablas y carga roles, una cuenta temporal de administrador y
-   productos de ejemplo.
+   productos de ejemplo. También exige una IP en cada registro de bitácora.
+   Si la tabla ya existía, revisa antes los registros históricos sin IP:
+
+   ```sql
+   SELECT id, accion, fecha_hora
+   FROM bitacora
+   WHERE ip_cliente IS NULL OR btrim(ip_cliente) = '';
+   ```
+
+   El cambio a `NOT NULL` fallará mientras existan registros sin IP. No les
+   asignes una IP ficticia; recupera el dato real si está disponible antes de
+   volver a ejecutar el script.
 4. Inicia el proyecto con `.\mvnw.cmd spring-boot:run`. Hibernate valida el
    esquema al arrancar; si faltan tablas o columnas, la aplicación mostrará
    el error de conexión/esquema en vez de cambiar silenciosamente a H2.

@@ -28,6 +28,11 @@ public class BitacoraService {
             String ipCliente,
             Usuario usuario) {
 
+        if (ipCliente == null || ipCliente.isBlank()) {
+            throw new IllegalArgumentException(
+                    "La dirección IP del cliente es obligatoria para registrar la acción.");
+        }
+
         Bitacora registro = new Bitacora();
 
         registro.setAccion(accion);
