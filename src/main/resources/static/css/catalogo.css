@@ -34,6 +34,32 @@ body.catalog-page {
     text-decoration: none;
 }
 
+.catalog-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--catalog-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--catalog-ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.catalog-home-link:hover,
+.catalog-home-link:focus-visible {
+    border-color: var(--catalog-accent);
+    color: var(--catalog-accent);
+}
+
+.catalog-home-link:focus-visible {
+    outline: 3px solid var(--catalog-accent);
+    outline-offset: 3px;
+}
+
 .catalog-nav-link:hover,
 .catalog-nav-link:focus-visible {
     color: var(--catalog-accent);

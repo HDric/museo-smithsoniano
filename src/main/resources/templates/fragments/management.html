@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <nav th:fragment="navbar(role, activePage)"
+         class="navbar navbar-expand-lg home-navbar management-navbar">
+        <div class="container">
+            <a class="navbar-brand museum-brand"
+               th:href="${role == 'admin'} ? @{/admin/inicio} : @{/empleado/inicio}"
+               aria-label="Museo Smithsoniano, panel de gestión">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span>Museo <strong>Smithsoniano</strong></span>
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    th:data-bs-target="${role == 'admin'} ? '#menuAdmin' : '#menuEmpleado'"
+                    th:aria-controls="${role == 'admin'} ? 'menuAdmin' : 'menuEmpleado'"
+                    aria-expanded="false"
+                    aria-label="Abrir menú de navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse"
+                 th:id="${role == 'admin'} ? 'menuAdmin' : 'menuEmpleado'">
+                <ul th:if="${role == 'admin'}"
+                    class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'inicio'} ? ' active' : ''"
+                           th:href="@{/admin/inicio}">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'usuarios'} ? ' active' : ''"
+                           th:href="@{/admin/usuarios}">Usuarios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'solicitudes'} ? ' active' : ''"
+                           th:href="@{/admin/solicitudes}">Solicitudes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'bitacora'} ? ' active' : ''"
+                           th:href="@{/admin/bitacora}">Bitácora</a>
+                    </li>
+                </ul>
+
+                <ul th:if="${role == 'empleado'}"
+                    class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'inicio'} ? ' active' : ''"
+                           th:href="@{/empleado/inicio}">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'productos'} ? ' active' : ''"
+                           th:href="@{/empleado/productos}">Productos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'exposiciones'} ? ' active' : ''"
+                           th:href="@{/empleado/exposiciones}">Exposiciones</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'colecciones'} ? ' active' : ''"
+                           th:href="@{/empleado/colecciones}">Colecciones</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link management-nav-link"
+                           th:classappend="${activePage == 'compras'} ? ' active' : ''"
+                           th:href="@{/empleado/compras}">Compras</a>
+                    </li>
+                </ul>
+
+                <form th:action="@{/logout}" method="post" class="ms-lg-3">
+                    <button type="submit" class="btn management-logout">Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <footer th:fragment="footer" class="home-footer management-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <a class="footer-brand" th:href="@{/}">Museo Smithsoniano</a>
+            <p class="mb-0">© 2026 Museo Smithsoniano · Sistema de gestión.</p>
+        </div>
+    </footer>
+</body>
+</html>
