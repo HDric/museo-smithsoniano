@@ -2,6 +2,8 @@ package com.museo.smithsonian.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,10 +38,15 @@ public class BitacoraService {
         return bitacoraRepository.save(registro);
     }
 
-    // Consultar todos los registros
+    // Consultar todos los registros, empezando por los más recientes
     @Transactional(readOnly = true)
     public List<Bitacora> listarRegistros() {
-        return bitacoraRepository.findAll();
+        return bitacoraRepository.findAllByOrderByFechaHoraDescIdDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Bitacora> listarRegistros(Pageable pageable) {
+        return bitacoraRepository.findAllByOrderByFechaHoraDescIdDesc(pageable);
     }
 
     // Consultar registros de un usuario
@@ -48,9 +55,21 @@ public class BitacoraService {
         return bitacoraRepository.findByUsuarioId(usuarioId);
     }
 
-    // Buscar registros por acción
+    // Buscar registros por acción o por texto de la descripción
     @Transactional(readOnly = true)
     public List<Bitacora> buscarPorAccion(String accion) {
-        return bitacoraRepository.findByAccionContainingIgnoreCase(accion);
+        return bitacoraRepository
+                .findByAccionContainingIgnoreCaseOrDescripcionContainingIgnoreCaseOrderByFechaHoraDescIdDesc(
+                        accion,
+                        accion);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Bitacora> buscarPorAccion(String accion, Pageable pageable) {
+        return bitacoraRepository
+                .findByAccionContainingIgnoreCaseOrDescripcionContainingIgnoreCaseOrderByFechaHoraDescIdDesc(
+                        accion,
+                        accion,
+                        pageable);
     }
 }

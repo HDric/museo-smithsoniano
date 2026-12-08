@@ -10,9 +10,22 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+
+import com.museo.smithsonian.repository.UsuarioRepository;
+import com.museo.smithsonian.service.BitacoraService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Configuration
 public class SecurityConfig {
+
+    private final UsuarioRepository usuarioRepository;
+    private final BitacoraService bitacoraService;
+
+    public SecurityConfig(UsuarioRepository usuarioRepository, BitacoraService bitacoraService) {
+        this.usuarioRepository = usuarioRepository;
+        this.bitacoraService = bitacoraService;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -37,6 +50,10 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/",
                     "/index",
+                    "/exposiciones",
+                    "/exposiciones/**",
+                    "/colecciones",
+                    "/colecciones/**",
                     "/login",
                     "/registro",
                     "/registro/**",
@@ -69,16 +86,33 @@ public class SecurityConfig {
             // Desactivamos autenticación HTTP básica
             .httpBasic(basic -> basic.disable())
 
+            // Si la sesión expiró, enviar al usuario al inicio de sesión.
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(
+                    new LoginUrlAuthenticationEntryPoint("/login")))
+
             // Configuración de sesiones
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                .sessionFixation(fixation -> fixation.migrateSession())
+                .sessionFixation(fixation -> fixation.changeSessionId())
             )
 
             // Configuración del cierre de sesión
             .logout(logout -> logout
                 .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    if (authentication != null) {
+                        usuarioRepository.findByCorreo(authentication.getName()).ifPresent(usuario ->
+                                bitacoraService.registrarAccion(
+                                        "LOGOUT",
+                                        "El usuario cerró la sesión",
+                                        ClienteIpResolver.resolver(request),
+                                        usuario
+                                )
+                        );
+                    }
+                    response.sendRedirect("/login?logout");
+                })
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
             )

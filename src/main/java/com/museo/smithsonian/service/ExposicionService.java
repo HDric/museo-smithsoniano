@@ -1,6 +1,7 @@
 package com.museo.smithsonian.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -122,6 +123,11 @@ public class ExposicionService {
     @Transactional(readOnly = true)
     public List<Exposicion> listarExposicionesActivas() {
         return exposicionRepository.findByActivaTrue();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Exposicion> buscarActivaPorId(Long id) {
+        return exposicionRepository.findByIdAndActivaTrue(id);
     }
 
     // Listar todas las exposiciones

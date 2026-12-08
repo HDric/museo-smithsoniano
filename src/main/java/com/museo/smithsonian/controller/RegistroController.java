@@ -1,13 +1,13 @@
+
 package com.museo.smithsonian.controller;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import jakarta.servlet.http.HttpServletRequest;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import com.museo.smithsonian.dto.RegistroUsuarioDTO;
@@ -16,6 +16,7 @@ import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.enums.RolNombre;
 import com.museo.smithsonian.repository.RolRepository;
 import com.museo.smithsonian.service.UsuarioService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class RegistroController {
@@ -26,6 +27,7 @@ public class RegistroController {
     public RegistroController(
             UsuarioService usuarioService,
             RolRepository rolRepository) {
+
         this.usuarioService = usuarioService;
         this.rolRepository = rolRepository;
     }
@@ -34,7 +36,6 @@ public class RegistroController {
     public String registrarUsuario(
             @Valid @ModelAttribute("registroDTO") RegistroUsuarioDTO registroDTO,
             BindingResult result,
-            Model model,
             RedirectAttributes redirectAttributes,
             HttpServletRequest request) {
 
@@ -54,7 +55,7 @@ public class RegistroController {
 
             usuario.setNombres(registroDTO.getNombres());
             usuario.setApellidos(registroDTO.getApellidos());
-            usuario.setCorreo(registroDTO.getCorreo());
+            usuario.setCorreo(registroDTO.getCorreo().trim());
             usuario.setPassword(registroDTO.getPassword());
             usuario.setRol(rolCliente);
             usuario.setActivo(true);
@@ -63,18 +64,39 @@ public class RegistroController {
             // Guardar el usuario
             usuarioService.registrarUsuario(
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Tu registro se realizó correctamente. Ya puedes iniciar sesión.");
+                    "Tu registro se realizó correctamente. Ya puedes iniciar sesión."
+            );
 
             return "redirect:/login";
 
         } catch (IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage());
-            return "auth/registro";
+
+            // Mostrar errores de validación o correo duplicado
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "registroDTO",
+                    registroDTO
+            );
+
+            return "redirect:/registro";
+
+        } catch (IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "No fue posible completar el registro. Inténtalo más tarde."
+            );
+
+            return "redirect:/registro";
         }
     }
 }

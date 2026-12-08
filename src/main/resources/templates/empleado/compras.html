@@ -119,7 +119,7 @@
 
                         <tbody>
 
-                            <tr th:each="compra : ${compras}">
+                            <tr th:each="compra : ${compras.content}">
 
                                 <td th:text="${compra.id}"></td>
 
@@ -141,7 +141,7 @@
 
                             </tr>
 
-                            <tr th:if="${#lists.isEmpty(compras)}">
+                            <tr th:if="${compras.empty}">
                                 <td colspan="5" class="text-center text-muted py-4">
                                     No se encontraron compras registradas.
                                 </td>
@@ -152,6 +152,31 @@
                     </table>
 
                 </div>
+                <nav th:if="${pagina.totalPages > 1}" aria-label="Paginación de compras">
+                    <ul class="pagination justify-content-center mt-3">
+                        <li class="page-item" th:classappend="${pagina.first} ? ' disabled'">
+                            <a class="page-link"
+                               th:href="${filtroFechas} ?
+                                   @{/empleado/compras/fechas(inicio=${inicio},fin=${fin},page=${pagina.number - 1})} :
+                                   @{/empleado/compras(page=${pagina.number - 1})}">
+                                Anterior
+                            </a>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link"
+                                  th:text="${pagina.number + 1} + ' / ' + ${pagina.totalPages}">
+                            </span>
+                        </li>
+                        <li class="page-item" th:classappend="${pagina.last} ? ' disabled'">
+                            <a class="page-link"
+                               th:href="${filtroFechas} ?
+                                   @{/empleado/compras/fechas(inicio=${inicio},fin=${fin},page=${pagina.number + 1})} :
+                                   @{/empleado/compras(page=${pagina.number + 1})}">
+                                Siguiente
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
         </div>
 

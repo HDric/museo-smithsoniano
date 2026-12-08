@@ -1,0 +1,215 @@
+:root {
+    --catalog-ink: #1d3039;
+    --catalog-muted: #63727b;
+    --catalog-paper: #f7f5ef;
+    --catalog-line: #e8e3d8;
+    --catalog-accent: #bd7054;
+}
+
+body.catalog-page {
+    min-height: 100vh;
+    background: var(--catalog-paper);
+    color: var(--catalog-ink);
+    font-family: Arial, sans-serif;
+}
+
+.catalog-navbar {
+    background: rgba(247, 245, 239, 0.96);
+    border-bottom: 1px solid var(--catalog-line);
+}
+
+.catalog-brand {
+    color: var(--catalog-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+    text-decoration: none;
+}
+
+.catalog-brand strong {
+    font-weight: 700;
+}
+
+.catalog-nav-link {
+    color: var(--catalog-muted);
+    text-decoration: none;
+}
+
+.catalog-nav-link:hover,
+.catalog-nav-link:focus-visible {
+    color: var(--catalog-accent);
+}
+
+.catalog-main {
+    padding: clamp(3rem, 7vw, 6rem) 0;
+}
+
+.catalog-eyebrow {
+    margin-bottom: 0.8rem;
+    color: var(--catalog-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.catalog-title {
+    max-width: 760px;
+    margin-bottom: 1rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.04;
+}
+
+.catalog-intro {
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+    color: var(--catalog-muted);
+    line-height: 1.7;
+}
+
+.catalog-card {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+    flex-direction: column;
+    border: 1px solid var(--catalog-line);
+    border-radius: 16px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.catalog-card:hover,
+.catalog-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(189, 112, 84, 0.55);
+    box-shadow: 0 16px 32px rgba(29, 48, 57, 0.09);
+    color: inherit;
+}
+
+.catalog-card:focus-visible {
+    outline: 3px solid var(--catalog-accent);
+    outline-offset: 3px;
+}
+
+.catalog-card-image,
+.catalog-detail-image,
+.catalog-image-placeholder {
+    width: 100%;
+    background: #eee9dc;
+    object-fit: cover;
+}
+
+.catalog-card-image,
+.catalog-image-placeholder {
+    height: 220px;
+}
+
+.catalog-image-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--catalog-accent);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3rem;
+}
+
+.catalog-card-content {
+    padding: 1.35rem 1.5rem 1.5rem;
+}
+
+.catalog-card-category {
+    margin-bottom: 0.5rem;
+    color: var(--catalog-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.catalog-card h2 {
+    margin-bottom: 0.65rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.45rem;
+}
+
+.catalog-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--catalog-muted);
+    line-height: 1.65;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.catalog-empty {
+    padding: 2rem;
+    border: 1px dashed #cfc7b8;
+    border-radius: 14px;
+    color: var(--catalog-muted);
+    text-align: center;
+}
+
+.catalog-detail {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+.catalog-detail-image,
+.catalog-detail .catalog-image-placeholder {
+    max-height: 520px;
+    min-height: 260px;
+    border-radius: 16px;
+}
+
+.catalog-detail-copy {
+    padding-top: 2rem;
+}
+
+.catalog-detail-copy p {
+    color: var(--catalog-muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.catalog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+.catalog-meta span {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--catalog-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--catalog-muted);
+    font-size: 0.9rem;
+}
+
+.catalog-back {
+    display: inline-flex;
+    margin-bottom: 2rem;
+    color: var(--catalog-muted);
+    text-decoration: none;
+}
+
+.catalog-back:hover {
+    color: var(--catalog-accent);
+}
+
+.catalog-footer {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--catalog-line);
+    color: var(--catalog-muted);
+    font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catalog-card {
+        transition: none;
+    }
+}

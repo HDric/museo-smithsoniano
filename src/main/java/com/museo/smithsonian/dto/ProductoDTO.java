@@ -11,11 +11,11 @@ import jakarta.validation.constraints.Size;
 public class ProductoDTO {
 
     @NotBlank(message = "El nombre del producto es obligatorio.")
-    @Size(max = 150, message = "El nombre no puede superar los 150 caracteres.")
+    @Size(max = 120, message = "El nombre no puede superar los 120 caracteres.")
     private String nombre;
 
     @NotBlank(message = "La descripción es obligatoria.")
-    @Size(max = 1000, message = "La descripción no puede superar los 1000 caracteres.")
+    @Size(max = 500, message = "La descripción no puede superar los 500 caracteres.")
     private String descripcion;
 
     @NotNull(message = "El precio es obligatorio.")

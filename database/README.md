@@ -1,0 +1,58 @@
+# Configuración local de PostgreSQL
+
+La aplicación usa el perfil `postgresql` por defecto. La configuración local
+lee las variables de conexión de un archivo `.env` en la raíz del proyecto
+(ese archivo está excluido de Git) o del entorno del sistema.
+
+## Preparar la conexión
+
+1. Copia `.env.example` como `.env` en la raíz del proyecto y reemplaza el
+   valor de `MUSEO_DB_PASSWORD` por la contraseña de tu usuario de PostgreSQL.
+   No subas `.env` al repositorio.
+2. Crea la base de datos `bd_smithsoniam` en PostgreSQL.
+3. Ejecuta `database/museo-smithsoniano.sql` conectado a esa base. El script
+   crea las tablas y carga roles, una cuenta temporal de administrador y
+   productos de ejemplo.
+4. Inicia el proyecto con `.\mvnw.cmd spring-boot:run`. Hibernate valida el
+   esquema al arrancar; si faltan tablas o columnas, la aplicación mostrará
+   el error de conexión/esquema en vez de cambiar silenciosamente a H2.
+
+Con PostgreSQL 17 instalado en la ruta predeterminada de Windows, estos
+comandos crean la base y cargan el esquema. `psql` solicitará la contraseña
+sin incluirla en el comando:
+
+```powershell
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5432 -U postgres -d postgres -W -c "CREATE DATABASE bd_smithsoniam;"
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -h localhost -p 5432 -U postgres -d bd_smithsoniam -W -f .\database\museo-smithsoniano.sql
+```
+
+Si PostgreSQL usa otro puerto, usuario o base, cambia `MUSEO_DB_URL` y
+`MUSEO_DB_USERNAME` en `.env`. La contraseña se configura solo en `.env` y
+no debe guardarse en archivos versionados.
+
+Las pruebas usan una base H2 aislada mediante el perfil `test`; no necesitan
+una instancia de PostgreSQL.
+
+## Respaldos y restauración
+
+Crear un respaldo desde PowerShell:
+
+```powershell
+.\scripts\backup-postgres.ps1
+```
+
+Restaurarlo:
+
+```powershell
+.\scripts\restore-postgres.ps1 -BackupFile .\backups\museo-AAAAMMdd-HHmmss.dump
+```
+
+Los archivos generados pueden contener datos reales y no deben subirse al repositorio.
+
+## Dirección IP registrada
+
+Por defecto se registra `request.getRemoteAddr()`. Cuando la aplicación esté
+detrás de un proxy o balanceador confiable, configure
+`MUSEO_TRUST_FORWARDED_HEADERS=true` y asegure que el proxy valide y reescriba
+el encabezado `X-Forwarded-For`. No active esta opción si clientes externos
+pueden conectarse directamente al servidor.

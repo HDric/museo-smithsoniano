@@ -94,7 +94,7 @@
 
                         <tbody>
 
-                            <tr th:each="solicitud : ${solicitudes}">
+                            <tr th:each="solicitud : ${solicitudes.content}">
 
                                 <td th:text="${solicitud.id}"></td>
 
@@ -161,7 +161,7 @@
 
                             </tr>
 
-                            <tr th:if="${#lists.isEmpty(solicitudes)}">
+                            <tr th:if="${solicitudes.empty}">
                                 <td colspan="8"
                                     class="text-center text-muted">
                                     No existen solicitudes registradas.
@@ -173,6 +173,31 @@
                     </table>
 
                 </div>
+                <nav th:if="${pagina.totalPages > 1}" aria-label="Paginación de solicitudes">
+                    <ul class="pagination justify-content-center mt-3">
+                        <li class="page-item" th:classappend="${pagina.first} ? ' disabled'">
+                            <a class="page-link"
+                               th:href="${soloPendientes} ?
+                                   @{/admin/solicitudes/pendientes(page=${pagina.number - 1})} :
+                                   @{/admin/solicitudes(page=${pagina.number - 1})}">
+                                Anterior
+                            </a>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link"
+                                  th:text="${pagina.number + 1} + ' / ' + ${pagina.totalPages}">
+                            </span>
+                        </li>
+                        <li class="page-item" th:classappend="${pagina.last} ? ' disabled'">
+                            <a class="page-link"
+                               th:href="${soloPendientes} ?
+                                   @{/admin/solicitudes/pendientes(page=${pagina.number + 1})} :
+                                   @{/admin/solicitudes(page=${pagina.number + 1})}">
+                                Siguiente
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
 
             </div>
         </div>
