@@ -6,6 +6,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.BitacoraService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -54,7 +55,7 @@ public class BitacoraInterceptor implements HandlerInterceptor {
         bitacoraService.registrarAccion(
                 "CONSULTA_PANTALLA",
                 descripcion,
-                request.getRemoteAddr(),
+                ClienteIpResolver.resolver(request),
                 usuario);
     }
 }

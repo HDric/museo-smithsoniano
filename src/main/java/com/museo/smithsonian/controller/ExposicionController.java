@@ -21,6 +21,7 @@ import com.museo.smithsonian.entity.Exposicion;
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.ExposicionService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class ExposicionController {
@@ -99,7 +100,7 @@ public class ExposicionController {
             exposicionService.registrarExposicion(
                     exposicion,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -147,7 +148,7 @@ public class ExposicionController {
                     id,
                     exposicion,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -195,7 +196,7 @@ public class ExposicionController {
             exposicionService.desactivarExposicion(
                     id,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -228,7 +229,7 @@ public class ExposicionController {
             exposicionService.activarExposicion(
                     id,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(

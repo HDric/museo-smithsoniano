@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.validation.BindingResult;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +32,7 @@ import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.CompraService;
 import com.museo.smithsonian.service.ProductoService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class CompraController {
@@ -126,7 +129,7 @@ public class CompraController {
             Compra compra = compraService.registrarCompra(
                     usuario,
                     detalles,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -164,12 +167,15 @@ public class CompraController {
 
     // Consultar todas las compras (empleado)
     @GetMapping("/empleado/compras")
-    public String listarCompras(Model model) {
+    public String listarCompras(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Model model) {
 
-        model.addAttribute(
-                "compras",
-                compraService.listarCompras()
-        );
+        Page<Compra> compras = compraService.listarCompras(
+                PageRequest.of(Math.max(page, 0), size));
+        model.addAttribute("compras", compras);
+        model.addAttribute("pagina", compras);
 
         return "empleado/compras";
     }
@@ -185,6 +191,8 @@ public class CompraController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime fin,
 
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
             Model model) {
 
         if (inicio.isAfter(fin)) {
@@ -194,24 +202,27 @@ public class CompraController {
                     "La fecha inicial no puede ser posterior a la fecha final."
             );
 
-            model.addAttribute(
-                    "compras",
-                    compraService.listarCompras()
-            );
-
+            Page<Compra> compras = compraService.listarCompras(
+                    PageRequest.of(Math.max(page, 0), size));
+            model.addAttribute("compras", compras);
+            model.addAttribute("pagina", compras);
             model.addAttribute("inicio", inicio);
             model.addAttribute("fin", fin);
+            model.addAttribute("filtroFechas", false);
 
             return "empleado/compras";
         }
 
-        model.addAttribute(
-                "compras",
-                compraService.listarComprasPorFechas(inicio, fin)
-        );
+        Page<Compra> compras = compraService.listarComprasPorFechas(
+                inicio,
+                fin,
+                PageRequest.of(Math.max(page, 0), size));
+        model.addAttribute("compras", compras);
+        model.addAttribute("pagina", compras);
 
         model.addAttribute("inicio", inicio);
         model.addAttribute("fin", fin);
+        model.addAttribute("filtroFechas", true);
 
         return "empleado/compras";
     }

@@ -16,6 +16,7 @@ import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.enums.RolNombre;
 import com.museo.smithsonian.repository.RolRepository;
 import com.museo.smithsonian.service.UsuarioService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class RegistroController {
@@ -63,7 +64,7 @@ public class RegistroController {
             // Guardar el usuario
             usuarioService.registrarUsuario(
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(

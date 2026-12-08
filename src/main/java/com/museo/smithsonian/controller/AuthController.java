@@ -24,6 +24,7 @@ import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.AuthService;
 import com.museo.smithsonian.service.BitacoraService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class AuthController {
@@ -112,7 +113,7 @@ public class AuthController {
                     bitacoraService.registrarAccion(
                             "LOGIN_EXITOSO",
                             "Inicio de sesión correcto",
-                            request.getRemoteAddr(),
+                            ClienteIpResolver.resolver(request),
                             usuario
                     )
             );
@@ -154,7 +155,7 @@ public class AuthController {
             bitacoraService.registrarAccion(
                     "LOGIN_FALLIDO",
                     "Intento de inicio de sesión fallido",
-                    request.getRemoteAddr(),
+                    ClienteIpResolver.resolver(request),
                     usuario
             );
 

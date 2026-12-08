@@ -20,6 +20,7 @@ import com.museo.smithsonian.enums.RolNombre;
 import com.museo.smithsonian.repository.RolRepository;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.UsuarioService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class AdminUsuarioController {
@@ -88,7 +89,7 @@ public class AdminUsuarioController {
                     password,
                     rolSeleccionado,
                     administrador,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute("mensaje", "Usuario creado correctamente.");
@@ -116,7 +117,7 @@ public class AdminUsuarioController {
                     apellidos,
                     correo.trim(),
                     administrador,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute("mensaje", "Usuario actualizado correctamente.");
@@ -147,7 +148,7 @@ public class AdminUsuarioController {
             usuarioService.bloquearUsuario(
                     id,
                     administrador,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -180,7 +181,7 @@ public class AdminUsuarioController {
             usuarioService.desbloquearUsuario(
                     id,
                     administrador,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(

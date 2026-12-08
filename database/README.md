@@ -32,3 +32,27 @@ no debe guardarse en archivos versionados.
 
 Las pruebas usan una base H2 aislada mediante el perfil `test`; no necesitan
 una instancia de PostgreSQL.
+
+## Respaldos y restauración
+
+Crear un respaldo desde PowerShell:
+
+```powershell
+.\scripts\backup-postgres.ps1
+```
+
+Restaurarlo:
+
+```powershell
+.\scripts\restore-postgres.ps1 -BackupFile .\backups\museo-AAAAMMdd-HHmmss.dump
+```
+
+Los archivos generados pueden contener datos reales y no deben subirse al repositorio.
+
+## Dirección IP registrada
+
+Por defecto se registra `request.getRemoteAddr()`. Cuando la aplicación esté
+detrás de un proxy o balanceador confiable, configure
+`MUSEO_TRUST_FORWARDED_HEADERS=true` y asegure que el proxy valide y reescriba
+el encabezado `X-Forwarded-For`. No active esta opción si clientes externos
+pueden conectarse directamente al servidor.

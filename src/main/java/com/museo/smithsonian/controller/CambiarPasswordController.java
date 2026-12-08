@@ -17,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.museo.smithsonian.dto.CambiarPasswordDTO;
 import com.museo.smithsonian.service.CambiarPasswordService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class CambiarPasswordController {
@@ -74,7 +75,7 @@ public class CambiarPasswordController {
                     dto.getPasswordActual(),
                     dto.getPasswordNueva(),
                     dto.getConfirmarPassword(),
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(

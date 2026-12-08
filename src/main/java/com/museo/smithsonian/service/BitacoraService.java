@@ -2,6 +2,8 @@ package com.museo.smithsonian.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +44,11 @@ public class BitacoraService {
         return bitacoraRepository.findAllByOrderByFechaHoraDescIdDesc();
     }
 
+    @Transactional(readOnly = true)
+    public Page<Bitacora> listarRegistros(Pageable pageable) {
+        return bitacoraRepository.findAllByOrderByFechaHoraDescIdDesc(pageable);
+    }
+
     // Consultar registros de un usuario
     @Transactional(readOnly = true)
     public List<Bitacora> listarPorUsuario(Long usuarioId) {
@@ -55,5 +62,14 @@ public class BitacoraService {
                 .findByAccionContainingIgnoreCaseOrDescripcionContainingIgnoreCaseOrderByFechaHoraDescIdDesc(
                         accion,
                         accion);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Bitacora> buscarPorAccion(String accion, Pageable pageable) {
+        return bitacoraRepository
+                .findByAccionContainingIgnoreCaseOrDescripcionContainingIgnoreCaseOrderByFechaHoraDescIdDesc(
+                        accion,
+                        accion,
+                        pageable);
     }
 }

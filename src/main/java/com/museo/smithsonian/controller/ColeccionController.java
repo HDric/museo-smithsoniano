@@ -22,6 +22,7 @@ import com.museo.smithsonian.entity.Coleccion;
 import com.museo.smithsonian.dto.ColeccionDTO;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.ColeccionService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class ColeccionController {
@@ -66,7 +67,7 @@ public class ColeccionController {
             Coleccion coleccion = mapearColeccion(dto);
 
             coleccionService.registrarColeccion(
-                    coleccion, usuario, request.getRemoteAddr());
+                    coleccion, usuario, ClienteIpResolver.resolver(request));
 
             redirectAttributes.addFlashAttribute(
                     "mensaje", "Colección registrada correctamente.");
@@ -99,7 +100,7 @@ public class ColeccionController {
             Coleccion coleccion = mapearColeccion(dto);
 
             coleccionService.actualizarColeccion(
-                    id, coleccion, usuario, request.getRemoteAddr());
+                    id, coleccion, usuario, ClienteIpResolver.resolver(request));
 
             redirectAttributes.addFlashAttribute(
                     "mensaje", "Colección actualizada correctamente.");
@@ -122,7 +123,7 @@ public class ColeccionController {
             Usuario usuario = obtenerUsuarioAutenticado();
 
             coleccionService.desactivarColeccion(
-                    id, usuario, request.getRemoteAddr());
+                    id, usuario, ClienteIpResolver.resolver(request));
 
             redirectAttributes.addFlashAttribute(
                     "mensaje", "Colección desactivada correctamente.");
@@ -145,7 +146,7 @@ public class ColeccionController {
             Usuario usuario = obtenerUsuarioAutenticado();
 
             coleccionService.activarColeccion(
-                    id, usuario, request.getRemoteAddr());
+                    id, usuario, ClienteIpResolver.resolver(request));
 
             redirectAttributes.addFlashAttribute(
                     "mensaje", "Colección activada correctamente.");

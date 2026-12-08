@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -161,10 +163,20 @@ public class CompraService {
         return compraRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public Page<Compra> listarCompras(Pageable pageable) {
+        return compraRepository.findAll(pageable);
+    }
+
     // Consultar el historial de compras de un cliente
     @Transactional(readOnly = true)
     public List<Compra> listarComprasPorUsuario(Long usuarioId) {
         return compraRepository.findByUsuarioIdOrderByFechaCompraDesc(usuarioId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Compra> listarComprasPorUsuario(Long usuarioId, Pageable pageable) {
+        return compraRepository.findByUsuarioIdOrderByFechaCompraDesc(usuarioId, pageable);
     }
 
     // Consultar compras entre dos fechas
@@ -174,6 +186,14 @@ public class CompraService {
             java.time.LocalDateTime fin) {
 
         return compraRepository.findByFechaCompraBetween(inicio, fin);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Compra> listarComprasPorFechas(
+            java.time.LocalDateTime inicio,
+            java.time.LocalDateTime fin,
+            Pageable pageable) {
+        return compraRepository.findByFechaCompraBetween(inicio, fin, pageable);
     }
 
     // Buscar una compra por su identificador

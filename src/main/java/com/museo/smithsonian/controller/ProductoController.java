@@ -21,6 +21,7 @@ import com.museo.smithsonian.entity.Producto;
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.ProductoService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class ProductoController {
@@ -103,7 +104,7 @@ public class ProductoController {
             productoService.registrarProducto(
                     producto,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -155,7 +156,7 @@ public class ProductoController {
                     id,
                     producto,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -188,7 +189,7 @@ public class ProductoController {
             productoService.desactivarProducto(
                     id,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -221,7 +222,7 @@ public class ProductoController {
             productoService.activarProducto(
                     id,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(

@@ -9,12 +9,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.SolicitudClienteService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class SolicitudClienteController {
@@ -32,24 +36,33 @@ public class SolicitudClienteController {
 
     // Mostrar todas las solicitudes
     @GetMapping("/admin/solicitudes")
-    public String listarSolicitudes(Model model) {
+    public String listarSolicitudes(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Model model) {
 
-        model.addAttribute(
-                "solicitudes",
-                solicitudService.listarSolicitudes()
-        );
+        Page<com.museo.smithsonian.entity.SolicitudCliente> solicitudes =
+                solicitudService.listarSolicitudes(
+                        PageRequest.of(Math.max(page, 0), size));
+        model.addAttribute("solicitudes", solicitudes);
+        model.addAttribute("pagina", solicitudes);
 
         return "admin/solicitudes";
     }
 
     // Mostrar solicitudes pendientes
     @GetMapping("/admin/solicitudes/pendientes")
-    public String listarPendientes(Model model) {
+    public String listarPendientes(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Model model) {
 
-        model.addAttribute(
-                "solicitudes",
-                solicitudService.listarPendientes()
-        );
+        Page<com.museo.smithsonian.entity.SolicitudCliente> solicitudes =
+                solicitudService.listarPendientes(
+                        PageRequest.of(Math.max(page, 0), size));
+        model.addAttribute("solicitudes", solicitudes);
+        model.addAttribute("pagina", solicitudes);
+        model.addAttribute("soloPendientes", true);
 
         return "admin/solicitudes";
     }
@@ -73,7 +86,7 @@ public class SolicitudClienteController {
             solicitudService.aprobarSolicitud(
                     id,
                     administrador,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
@@ -111,7 +124,7 @@ public class SolicitudClienteController {
             solicitudService.rechazarSolicitud(
                     id,
                     administrador,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(

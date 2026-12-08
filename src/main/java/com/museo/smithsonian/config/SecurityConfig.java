@@ -14,6 +14,7 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.BitacoraService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Configuration
 public class SecurityConfig {
@@ -105,7 +106,7 @@ public class SecurityConfig {
                                 bitacoraService.registrarAccion(
                                         "LOGOUT",
                                         "El usuario cerró la sesión",
-                                        request.getRemoteAddr(),
+                                        ClienteIpResolver.resolver(request),
                                         usuario
                                 )
                         );

@@ -65,6 +65,10 @@
                        class="btn btn-outline-secondary btn-sm">
                         Mostrar todos los registros
                     </a>
+                    <a th:href="@{/admin/bitacora/exportar(accion=${accion})}"
+                       class="btn btn-outline-success btn-sm">
+                        Exportar CSV
+                    </a>
                 </div>
 
             </div>
@@ -94,7 +98,7 @@
 
                         <tbody>
 
-                            <tr th:each="registro : ${registros}">
+                            <tr th:each="registro : ${registros.content}">
 
                                 <td th:text="${registro.id}"></td>
 
@@ -114,7 +118,7 @@
 
                             </tr>
 
-                            <tr th:if="${#lists.isEmpty(registros)}">
+                            <tr th:if="${registros.empty}">
                                 <td colspan="6"
                                     class="text-center text-muted">
                                     No existen registros en la bitácora.
@@ -126,6 +130,27 @@
                     </table>
 
                 </div>
+                <nav th:if="${pagina.totalPages > 1}" aria-label="Paginación de la bitácora">
+                    <ul class="pagination justify-content-center mt-3">
+                        <li class="page-item" th:classappend="${pagina.first} ? ' disabled'">
+                            <a class="page-link"
+                               th:href="@{/admin/bitacora/buscar(accion=${accion},page=${pagina.number - 1})}">
+                                Anterior
+                            </a>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link"
+                                  th:text="${pagina.number + 1} + ' / ' + ${pagina.totalPages}">
+                            </span>
+                        </li>
+                        <li class="page-item" th:classappend="${pagina.last} ? ' disabled'">
+                            <a class="page-link"
+                               th:href="@{/admin/bitacora/buscar(accion=${accion},page=${pagina.number + 1})}">
+                                Siguiente
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
 
             </div>
         </div>

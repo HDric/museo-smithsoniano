@@ -20,6 +20,7 @@ import com.museo.smithsonian.entity.SolicitudCliente;
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.SolicitudClienteService;
+import com.museo.smithsonian.util.ClienteIpResolver;
 
 @Controller
 public class ClienteSolicitudController {
@@ -102,7 +103,7 @@ public class ClienteSolicitudController {
             solicitudService.registrarSolicitud(
                     solicitud,
                     usuario,
-                    request.getRemoteAddr()
+                    ClienteIpResolver.resolver(request)
             );
 
             redirectAttributes.addFlashAttribute(
