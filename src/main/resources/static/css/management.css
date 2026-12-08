@@ -357,3 +357,90 @@
         transition: none;
     }
 }
+
+.management-page.employee-page {
+    --ink: #293a37;
+    --muted: #687a73;
+    --paper: #f3f6f1;
+    --navy: #315d52;
+    --gold: #b6a36a;
+    --terracotta: #6b8f79;
+}
+
+.management-page.employee-page .management-navbar {
+    background: rgba(243, 246, 241, 0.96);
+    border-bottom-color: rgba(41, 58, 55, 0.1);
+}
+
+.management-page.employee-page .management-nav-link:hover,
+.management-page.employee-page .management-nav-link.active {
+    background: rgba(182, 163, 106, 0.16);
+}
+
+.management-page.employee-page .management-page-header .eyebrow {
+    color: #78834f;
+}
+
+.management-page.employee-page .card {
+    border-color: #e0e8df;
+    box-shadow: 0 12px 30px rgba(41, 58, 55, 0.05);
+}
+
+.management-page.employee-page .management-stat-card-green::before {
+    background: #6b8f79;
+}
+
+.management-page.employee-page .management-action-card:hover {
+    border-color: rgba(107, 143, 121, 0.48);
+    box-shadow: 0 16px 32px rgba(41, 58, 55, 0.09);
+}
+
+.management-page.employee-page .management-action-mark {
+    background: #e9efe5;
+}
+
+.management-page.employee-page .btn-primary:hover,
+.management-page.employee-page .btn-success:hover {
+    border-color: #284b42;
+    background: #284b42;
+}
+
+.management-page.employee-page .btn-outline-primary,
+.management-page.employee-page .btn-outline-secondary {
+    border-color: rgba(41, 58, 55, 0.22);
+}
+
+.management-page.employee-page .card-header {
+    border-bottom-color: #e0e8df;
+    background: #e9efe5;
+}
+
+.management-page.employee-page .form-control,
+.management-page.employee-page .form-select {
+    border-color: #d7e0d7;
+}
+
+.management-page.employee-page .form-control:focus,
+.management-page.employee-page .form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(107, 143, 121, 0.18);
+}
+
+.management-page.employee-page .table-responsive,
+.management-page.employee-page .management-table-wrap {
+    border-color: #e0e8df;
+}
+
+.management-page.employee-page .table thead th,
+.management-page.employee-page .table-primary,
+.management-page.employee-page .table-dark {
+    border-bottom-color: #dce5d9;
+    background: #e9efe5;
+}
+
+.management-page.employee-page .table tbody td {
+    border-color: #e9eee7;
+}
+
+.management-page.employee-page .management-footer {
+    background: #28463d;
+}
