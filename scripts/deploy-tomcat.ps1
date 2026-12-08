@@ -1,7 +1,7 @@
 param(
     [string]$ServerUrl = "http://172.17.42.107:8085",
     [string]$WarFile = ".\target\museo-smithsoniano-0.0.1-SNAPSHOT.war",
-    [string]$ContextPath = "/",
+    [string]$ContextPath = "/museo-smithsoniano",
     [string]$UserName = "admin"
 )
 
