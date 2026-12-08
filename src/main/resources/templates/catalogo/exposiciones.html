@@ -12,7 +12,10 @@
     <nav class="navbar catalog-navbar">
         <div class="container py-2">
             <a class="catalog-brand" th:href="@{/}">Museo <strong>Smithsoniano</strong></a>
-            <div class="d-flex gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <a class="catalog-home-link" th:href="@{/}" aria-label="Volver a la página principal">
+                    <span aria-hidden="true">←</span> Inicio
+                </a>
                 <a class="catalog-nav-link" th:href="@{/colecciones}">Colecciones</a>
                 <a class="catalog-nav-link" th:href="@{/login}">Iniciar sesión</a>
             </div>

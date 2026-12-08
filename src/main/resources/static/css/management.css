@@ -1,0 +1,359 @@
+.management-page {
+    --ink: #2e3045;
+    --muted: #707286;
+    --paper: #f5f4f8;
+    --navy: #443c63;
+    --gold: #9d8bbf;
+    --terracotta: #6f9b8c;
+
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.management-navbar {
+    min-height: 82px;
+    background: rgba(245, 244, 248, 0.96);
+    border-bottom: 1px solid rgba(46, 48, 69, 0.1);
+}
+
+.management-navbar .navbar-collapse {
+    padding: 0.6rem 0;
+}
+
+.management-nav-link {
+    margin: 0 0.15rem;
+    padding: 0.65rem 0.75rem !important;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 650;
+}
+
+.management-nav-link:hover,
+.management-nav-link.active {
+    background: rgba(157, 139, 191, 0.16);
+    color: var(--navy);
+}
+
+.management-logout {
+    border: 1px solid rgba(46, 48, 69, 0.22);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 650;
+    padding: 0.62rem 1rem;
+}
+
+.management-logout:hover {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+.management-main {
+    width: 100%;
+    flex: 1;
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.management-page-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.management-page-header .eyebrow {
+    color: #6d6088;
+}
+
+.management-page-header .eyebrow span {
+    background: var(--terracotta);
+}
+
+.management-page-header h1,
+.management-page-header h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.25rem, 5vw, 3.6rem);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 1.05;
+}
+
+.management-page-header h1 em,
+.management-page-header h2 em {
+    color: var(--terracotta);
+    font-weight: 500;
+}
+
+.management-page-header p:last-child {
+    max-width: 620px;
+    margin: 0.8rem 0 0;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.management-section-title {
+    margin: 0 0 1.25rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+}
+
+.management-card,
+.management-page .card {
+    border: 1px solid #e4e1eb;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(46, 48, 69, 0.05);
+}
+
+.management-stat-card {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+
+.management-stat-card::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--gold);
+    content: "";
+}
+
+.management-stat-card-warm::before {
+    background: var(--terracotta);
+}
+
+.management-stat-card-green::before {
+    background: #6f9b8c;
+}
+
+.management-stat-label {
+    margin: 0 0 0.6rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.management-stat-number {
+    margin: 0;
+    color: var(--navy);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.7rem;
+    line-height: 1;
+}
+
+.management-stat-caption {
+    display: block;
+    margin-top: 0.55rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.management-action-card {
+    height: 100%;
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.management-action-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(111, 155, 140, 0.48);
+    box-shadow: 0 16px 32px rgba(46, 48, 69, 0.09);
+}
+
+.management-action-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0.25rem;
+    place-items: center;
+    border-radius: 12px;
+    background: #eeebf4;
+    color: var(--terracotta);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.management-action-card .card-text {
+    min-height: 58px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.management-page .btn-primary,
+.management-page .btn-success {
+    border: 1px solid var(--navy);
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 650;
+}
+
+.management-page .btn-primary:hover,
+.management-page .btn-success:hover {
+    border-color: #383151;
+    background: #383151;
+    color: #fff;
+}
+
+.management-page .btn-outline-primary,
+.management-page .btn-outline-secondary,
+.management-page .btn-outline-success,
+.management-page .btn-secondary {
+    border-radius: 999px;
+    font-weight: 650;
+}
+
+.management-page .btn-outline-primary,
+.management-page .btn-outline-secondary {
+    border-color: rgba(46, 48, 69, 0.22);
+    color: var(--ink);
+}
+
+.management-page .btn-outline-primary:hover,
+.management-page .btn-outline-secondary:hover {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+.management-page .card-header {
+    border-bottom: 1px solid #e4e1eb;
+    border-radius: 1rem 1rem 0 0 !important;
+    background: #eeebf4;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 650;
+}
+
+.management-page .form-control,
+.management-page .form-select {
+    min-height: 48px;
+    border-color: #dedfd9;
+    border-radius: 0.65rem;
+}
+
+.management-page textarea.form-control {
+    min-height: 120px;
+}
+
+.management-page .form-control:focus,
+.management-page .form-select:focus {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 0.2rem rgba(111, 155, 140, 0.18);
+}
+
+.management-page .table-responsive,
+.management-table-wrap {
+    overflow: hidden;
+    border: 1px solid #e4e1eb;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+.management-page .table {
+    margin: 0;
+}
+
+.management-page .table thead th,
+.management-page .table-primary,
+.management-page .table-dark {
+    border-bottom: 1px solid #e1ddeb;
+    background: #eeebf4;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.management-page .table tbody td {
+    padding: 0.9rem 1rem;
+    border-color: #eeecf2;
+    vertical-align: middle;
+}
+
+.management-page .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.management-page .badge {
+    border-radius: 999px;
+    padding: 0.48rem 0.65rem;
+}
+
+.management-page .badge:not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-secondary):not(.bg-info) {
+    background: var(--navy);
+    color: #fff;
+}
+
+.management-page .pagination .page-link {
+    border: 0;
+    color: var(--ink);
+}
+
+.management-page .pagination .page-item.active .page-link,
+.management-page .pagination .page-link:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.management-footer {
+    margin-top: 0;
+    background: #332d4b;
+}
+
+.management-page a:focus-visible,
+.management-page button:focus-visible,
+.management-page input:focus-visible,
+.management-page select:focus-visible,
+.management-page textarea:focus-visible {
+    outline: 3px solid var(--terracotta);
+    outline-offset: 3px;
+}
+
+@media (max-width: 991.98px) {
+    .management-navbar .navbar-collapse {
+        padding: 0.8rem 0 0.25rem;
+    }
+
+    .management-nav-link {
+        margin: 0.1rem 0;
+        border-radius: 0.6rem;
+    }
+
+    .management-navbar form {
+        margin: 0.6rem 0 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .management-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .management-action-card,
+    .management-page .btn {
+        transition: none;
+    }
+}
