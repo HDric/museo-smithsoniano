@@ -33,6 +33,28 @@ no debe guardarse en archivos versionados.
 Las pruebas usan una base H2 aislada mediante el perfil `test`; no necesitan
 una instancia de PostgreSQL.
 
+## Despliegue asignado
+
+Para el servidor institucional, configure las variables sin guardar credenciales
+reales en archivos versionados:
+
+```powershell
+$env:MUSEO_DB_URL="jdbc:postgresql://172.17.138.37:5432/bd_smithsoniam"
+$env:MUSEO_DB_USERNAME="alumno"
+$env:MUSEO_DB_PASSWORD="<contraseña asignada>"
+$env:MUSEO_ADMIN_EMAIL="admin@museo.local"
+$env:MUSEO_ADMIN_PASSWORD="<contraseña nueva del administrador>"
+$env:SERVER_PORT="8085"
+.\scripts\deploy-postgresql.ps1
+.\scripts\build-war.ps1
+.\scripts\deploy-tomcat.ps1
+```
+
+El archivo WAR generado debe desplegarse como `museo-smithsoniano.war` en
+Tomcat `172.17.42.107:8085`. Si el servidor Tomcat proporciona HTTPS con
+terminación TLS, configure `MUSEO_COOKIE_SECURE=true` y
+`MUSEO_FORWARD_HEADERS_STRATEGY=framework`.
+
 ## Respaldos y restauración
 
 Crear un respaldo desde PowerShell:
