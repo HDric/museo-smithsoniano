@@ -30,14 +30,17 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.museo.smithsonian.entity.Bitacora;
 import com.museo.smithsonian.entity.Coleccion;
 import com.museo.smithsonian.entity.Compra;
 import com.museo.smithsonian.entity.DetalleCompra;
 import com.museo.smithsonian.entity.Exposicion;
 import com.museo.smithsonian.entity.Producto;
 import com.museo.smithsonian.entity.Rol;
+import com.museo.smithsonian.entity.SolicitudCliente;
 import com.museo.smithsonian.entity.Usuario;
 import com.museo.smithsonian.enums.RolNombre;
+import com.museo.smithsonian.enums.EstadoCompra;
 import com.museo.smithsonian.repository.BitacoraRepository;
 import com.museo.smithsonian.repository.ColeccionRepository;
 import com.museo.smithsonian.repository.CompraRepository;
@@ -258,6 +261,142 @@ class ManagementFormsTest {
                         .andExpect(content().string(containsString("Cerrar sesión")))
                         .andExpect(content().string(not(containsString("class=\"artwork\""))));
             }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void authenticatedClientPageViewsAreAuditedWithRouteAndIp() throws Exception {
+        Rol rolCliente = rolRepository.findByNombre(RolNombre.CLIENTE).orElseThrow();
+        Usuario cliente = new Usuario();
+        cliente.setNombres("Cliente");
+        cliente.setApellidos("Auditoría");
+        cliente.setCorreo("cliente-bitacora@example.test");
+        cliente.setPassword("not-used-by-this-test");
+        cliente.setRol(rolCliente);
+        cliente.setActivo(true);
+        cliente.setBloqueado(false);
+        cliente = usuarioRepository.saveAndFlush(cliente);
+        autenticar(cliente.getCorreo(), "ROLE_CLIENTE");
+
+        try {
+            mockMvc.perform(get("/cliente/inicio")
+                            .with(request -> {
+                                request.setRemoteAddr("203.0.113.42");
+                                return request;
+                            }))
+                    .andExpect(status().isOk());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        List<Bitacora> registros = bitacoraRepository.findByUsuarioId(cliente.getId());
+        assertEquals(1, registros.size());
+        assertEquals("CONSULTA_PANTALLA", registros.get(0).getAccion());
+        assertEquals("203.0.113.42", registros.get(0).getIpCliente());
+        List<Bitacora> encontrados =
+                bitacoraRepository
+                        .findByAccionContainingIgnoreCaseOrDescripcionContainingIgnoreCaseOrderByFechaHoraDescIdDesc(
+                                "/cliente/inicio", "/cliente/inicio");
+        assertEquals(1, encontrados.size());
+        assertEquals(registros.get(0).getId(), encontrados.get(0).getId());
+    }
+
+    @Test
+    void auditPageRendersAssociatedUserWithoutLazyLoadingFailure() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+        Usuario admin = usuarioRepository.findById(ids.usuarioId()).orElseThrow();
+        Bitacora registro = new Bitacora();
+        registro.setAccion("PRUEBA_BITACORA");
+        registro.setDescripcion("Registro para validar la vista");
+        registro.setIpCliente("127.0.0.1");
+        registro.setUsuario(admin);
+        bitacoraRepository.saveAndFlush(registro);
+        autenticar(admin.getCorreo(), "ROLE_ADMINISTRADOR");
+
+        try {
+            mockMvc.perform(get("/admin/bitacora"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("admin/bitacora"))
+                    .andExpect(content().string(containsString(admin.getCorreo())))
+                    .andExpect(content().string(containsString("PRUEBA_BITACORA")));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void adminRequestPagesRenderCustomerDetailsWithoutLazyLoadingFailure() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+        Rol rolCliente = rolRepository.findByNombre(RolNombre.CLIENTE).orElseThrow();
+        Usuario cliente = new Usuario();
+        cliente.setNombres("Cliente");
+        cliente.setApellidos("Solicitud");
+        cliente.setCorreo("cliente-solicitud-admin@example.test");
+        cliente.setPassword("not-used-by-this-test");
+        cliente.setRol(rolCliente);
+        cliente.setActivo(true);
+        cliente.setBloqueado(false);
+        cliente = usuarioRepository.saveAndFlush(cliente);
+
+        SolicitudCliente solicitud = new SolicitudCliente();
+        solicitud.setUsuario(cliente);
+        solicitud.setObservaciones("Solicitud de prueba para administración");
+        solicitudClienteRepository.saveAndFlush(solicitud);
+        Usuario admin = usuarioRepository.findById(ids.usuarioId()).orElseThrow();
+        autenticar(admin.getCorreo(), "ROLE_ADMINISTRADOR");
+
+        try {
+            for (String ruta : List.of(
+                    "/admin/solicitudes",
+                    "/admin/solicitudes/pendientes")) {
+                mockMvc.perform(get(ruta))
+                        .andExpect(status().isOk())
+                        .andExpect(view().name("admin/solicitudes"))
+                        .andExpect(content().string(containsString("Cliente Solicitud")))
+                        .andExpect(content().string(containsString(cliente.getCorreo())));
+            }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void employeePurchasePagesRenderCustomerDetailsWithoutLazyLoadingFailure() throws Exception {
+        TestIds ids = guardarDatosDePrueba();
+        Rol rolCliente = rolRepository.findByNombre(RolNombre.CLIENTE).orElseThrow();
+        Usuario cliente = new Usuario();
+        cliente.setNombres("Cliente");
+        cliente.setApellidos("Compra");
+        cliente.setCorreo("cliente-compra-empleado@example.test");
+        cliente.setPassword("not-used-by-this-test");
+        cliente.setRol(rolCliente);
+        cliente.setActivo(true);
+        cliente.setBloqueado(false);
+        cliente = usuarioRepository.saveAndFlush(cliente);
+
+        Compra compra = new Compra();
+        compra.setUsuario(cliente);
+        compra.setFechaCompra(java.time.LocalDateTime.of(2026, 12, 7, 12, 0));
+        compra.setTotal(new BigDecimal("12.50"));
+        compra.setEstado(EstadoCompra.PENDIENTE);
+        compraRepository.saveAndFlush(compra);
+        Usuario empleado = usuarioRepository.findById(ids.empleadoId()).orElseThrow();
+        autenticar(empleado.getCorreo(), "ROLE_EMPLEADO");
+
+        try {
+            mockMvc.perform(get("/empleado/compras"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("empleado/compras"))
+                    .andExpect(content().string(containsString("Cliente Compra")));
+
+            mockMvc.perform(get("/empleado/compras/fechas")
+                            .param("inicio", "2026-12-07T00:00:00")
+                            .param("fin", "2026-12-08T00:00:00"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("empleado/compras"))
+                    .andExpect(content().string(containsString("Cliente Compra")));
         } finally {
             SecurityContextHolder.clearContext();
         }

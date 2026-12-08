@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 import com.museo.smithsonian.repository.UsuarioRepository;
 import com.museo.smithsonian.service.BitacoraService;
@@ -83,6 +84,11 @@ public class SecurityConfig {
 
             // Desactivamos autenticación HTTP básica
             .httpBasic(basic -> basic.disable())
+
+            // Si la sesión expiró, enviar al usuario al inicio de sesión.
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(
+                    new LoginUrlAuthenticationEntryPoint("/login")))
 
             // Configuración de sesiones
             .sessionManagement(session -> session

@@ -36,10 +36,10 @@ public class BitacoraService {
         return bitacoraRepository.save(registro);
     }
 
-    // Consultar todos los registros
+    // Consultar todos los registros, empezando por los más recientes
     @Transactional(readOnly = true)
     public List<Bitacora> listarRegistros() {
-        return bitacoraRepository.findAll();
+        return bitacoraRepository.findAllByOrderByFechaHoraDescIdDesc();
     }
 
     // Consultar registros de un usuario
@@ -48,9 +48,12 @@ public class BitacoraService {
         return bitacoraRepository.findByUsuarioId(usuarioId);
     }
 
-    // Buscar registros por acción
+    // Buscar registros por acción o por texto de la descripción
     @Transactional(readOnly = true)
     public List<Bitacora> buscarPorAccion(String accion) {
-        return bitacoraRepository.findByAccionContainingIgnoreCase(accion);
+        return bitacoraRepository
+                .findByAccionContainingIgnoreCaseOrDescripcionContainingIgnoreCaseOrderByFechaHoraDescIdDesc(
+                        accion,
+                        accion);
     }
 }
