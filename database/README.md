@@ -50,7 +50,7 @@ Para el servidor institucional, configure las variables sin guardar credenciales
 reales en archivos versionados:
 
 ```powershell
-$env:MUSEO_DB_URL="jdbc:postgresql://172.17.138.37:5432/bd_smithsoniam"
+$env:MUSEO_DB_URL="jdbc:postgresql://172.17.44.138:5432/bd_smithsoniam"
 $env:MUSEO_DB_USERNAME="alumno"
 $env:MUSEO_DB_PASSWORD="<contraseña asignada>"
 $env:MUSEO_ADMIN_EMAIL="admin@museo.local"

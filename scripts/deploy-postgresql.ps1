@@ -1,5 +1,5 @@
 param(
-    [string]$HostName = "172.17.138.37",
+    [string]$HostName = "172.17.44.138",
     [string]$Port = "5432",
     [string]$Database = "bd_smithsoniam",
     [string]$UserName = "alumno",
