@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.util.List;
 
@@ -33,6 +34,13 @@ class SecurityAuthorizationTest {
         mockMvc.perform(get("/admin/inicio"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", endsWith("/login")));
+    }
+
+    @Test
+    void museumContextAliasShowsPublicHomePage() throws Exception {
+        mockMvc.perform(get("/museo-smithsoniano"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("index"));
     }
 
     @Test

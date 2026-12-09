@@ -19,7 +19,7 @@ public class Bitacora {
     @Column(length = 500)
     private String descripcion;
 
-    @Column(name = "ip_cliente", length = 45)
+    @Column(name = "ip_cliente", nullable = false, length = 45)
     private String ipCliente;
 
     @Column(name = "fecha_hora", nullable = false)

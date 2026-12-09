@@ -12,7 +12,18 @@ lee las variables de conexión de un archivo `.env` en la raíz del proyecto
 2. Crea la base de datos `bd_smithsoniam` en PostgreSQL.
 3. Ejecuta `database/museo-smithsoniano.sql` conectado a esa base. El script
    crea las tablas y carga roles, una cuenta temporal de administrador y
-   productos de ejemplo.
+   productos de ejemplo. También exige una IP en cada registro de bitácora.
+   Si la tabla ya existía, revisa antes los registros históricos sin IP:
+
+   ```sql
+   SELECT id, accion, fecha_hora
+   FROM bitacora
+   WHERE ip_cliente IS NULL OR btrim(ip_cliente) = '';
+   ```
+
+   El cambio a `NOT NULL` fallará mientras existan registros sin IP. No les
+   asignes una IP ficticia; recupera el dato real si está disponible antes de
+   volver a ejecutar el script.
 4. Inicia el proyecto con `.\mvnw.cmd spring-boot:run`. Hibernate valida el
    esquema al arrancar; si faltan tablas o columnas, la aplicación mostrará
    el error de conexión/esquema en vez de cambiar silenciosamente a H2.
@@ -32,6 +43,28 @@ no debe guardarse en archivos versionados.
 
 Las pruebas usan una base H2 aislada mediante el perfil `test`; no necesitan
 una instancia de PostgreSQL.
+
+## Despliegue asignado
+
+Para el servidor institucional, configure las variables sin guardar credenciales
+reales en archivos versionados:
+
+```powershell
+$env:MUSEO_DB_URL="jdbc:postgresql://172.17.44.138:5432/bd_smithsoniam"
+$env:MUSEO_DB_USERNAME="alumno"
+$env:MUSEO_DB_PASSWORD="<contraseña asignada>"
+$env:MUSEO_ADMIN_EMAIL="admin@museo.local"
+$env:MUSEO_ADMIN_PASSWORD="<contraseña nueva del administrador>"
+$env:SERVER_PORT="8085"
+.\scripts\deploy-postgresql.ps1
+.\scripts\build-war.ps1
+.\scripts\deploy-tomcat.ps1
+```
+
+El archivo WAR generado debe desplegarse como `museo-smithsoniano.war` en
+Tomcat `172.17.42.107:8085`. Si el servidor Tomcat proporciona HTTPS con
+terminación TLS, configure `MUSEO_COOKIE_SECURE=true` y
+`MUSEO_FORWARD_HEADERS_STRATEGY=framework`.
 
 ## Respaldos y restauración
 

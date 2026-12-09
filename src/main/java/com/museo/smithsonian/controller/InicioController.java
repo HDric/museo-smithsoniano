@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class InicioController {
 
     // Mostrar la página principal del museo
-    @GetMapping("/")
+    @GetMapping({"/", "/museo-smithsoniano"})
     public String inicio() {
         return "index";
     }

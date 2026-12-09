@@ -50,6 +50,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/",
                     "/index",
+                    "/museo-smithsoniano",
                     "/exposiciones",
                     "/exposiciones/**",
                     "/colecciones",

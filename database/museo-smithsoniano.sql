@@ -21,10 +21,13 @@ CREATE TABLE IF NOT EXISTS bitacora (
     id BIGSERIAL PRIMARY KEY,
     accion VARCHAR(100) NOT NULL,
     descripcion VARCHAR(500),
-    ip_cliente VARCHAR(45),
+    ip_cliente VARCHAR(45) NOT NULL,
     fecha_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     usuario_id BIGINT REFERENCES usuarios(id)
 );
+
+ALTER TABLE bitacora
+    ALTER COLUMN ip_cliente SET NOT NULL;
 
 CREATE TABLE IF NOT EXISTS productos (
     id BIGSERIAL PRIMARY KEY,
